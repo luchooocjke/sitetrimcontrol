@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrimControl — Back Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#060f1e;--navy2:#0b1a2e;--navy3:#102038;
+  --border:#1e3352;--orange:#ef7e04;--orange-d:#c56200;
+  --blue:#045cb4;--blue-l:#1c86c6;
+  --text:#edf3ff;--sub:#6b8dae;--light:#f4f6f9;
+  --font:'League Spartan',sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background:var(--navy);color:var(--text);min-height:100vh}
+
+/* ── LOGIN ─────────────────────────────────────────── */
+#login-screen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-card{background:var(--navy2);border:1px solid var(--border);border-radius:20px;padding:48px 40px;width:380px;max-width:92vw;text-align:center}
+.login-logo{margin:0 auto 24px;height:44px;object-fit:contain}
+.login-card h1{font-size:22px;font-weight:800;margin-bottom:6px;letter-spacing:-.02em}
+.login-card p{color:var(--sub);font-size:14px;margin-bottom:28px}
+.login-card input{width:100%;padding:13px 18px;background:var(--navy3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font);font-size:15px;outline:none;transition:border .2s}
+.login-card input:focus{border-color:var(--orange)}
+.login-card input::placeholder{color:var(--sub)}
+.login-btn{margin-top:14px;width:100%;padding:14px;background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;transition:opacity .2s}
+.login-btn:hover{opacity:.9}
+.login-err{color:#ff6b6b;font-size:13px;margin-top:10px;display:none}
+
+/* ── APP LAYOUT ─────────────────────────────────────── */
+#app{display:none;min-height:100vh}
+.topbar{background:var(--navy2);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-logo{height:30px;object-fit:contain}
+.topbar-title{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;border:none;transition:all .2s;text-decoration:none;white-space:nowrap}
+.tbtn-save{background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#fff}
+.tbtn-save:hover{opacity:.9}
+.tbtn-view{background:var(--navy3);color:var(--text);border:1px solid var(--border)}
+.tbtn-view:hover{border-color:var(--orange);color:var(--orange)}
+.tbtn-reset{background:transparent;color:#ff6b6b;border:1px solid rgba(255,107,107,.3)}
+.tbtn-reset:hover{background:rgba(255,107,107,.08)}
+.tbtn-out{background:transparent;color:var(--sub);border:1px solid var(--border)}
+.tbtn-out:hover{color:var(--text);border-color:var(--sub)}
+.tbtn-export{background:rgba(28,134,198,.15);color:var(--blue-l);border:1px solid rgba(28,134,198,.35)}
+.tbtn-export:hover{background:rgba(28,134,198,.25);border-color:var(--blue-l)}
+.tbtn-import{background:rgba(239,126,4,.12);color:var(--orange);border:1px solid rgba(239,126,4,.3)}
+.tbtn-import:hover{background:rgba(239,126,4,.22);border-color:var(--orange)}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sidebar{width:220px;flex-shrink:0;background:var(--navy2);border-right:1px solid var(--border);padding:14px 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.sl{padding:0 10px;margin-bottom:4px}
+.sl-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);padding:8px 8px 4px;display:block}
+.sl-btn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);color:var(--sub);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .15s}
+.sl-btn:hover{background:var(--navy3);color:var(--text)}
+.sl-btn.active{background:rgba(239,126,4,.12);color:var(--orange)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--navy3);border-radius:2px}
+
+/* ── MAIN ─────────────────────────────────────────────── */
+.main{flex:1;padding:24px;overflow-y:auto;max-width:calc(100vw - 220px)}
+.panel{display:none}
+.panel.active{display:block}
+.panel-title{font-size:20px;font-weight:900;letter-spacing:-.02em;margin-bottom:4px}
+.panel-sub{color:var(--sub);font-size:13px;margin-bottom:24px}
+
+/* ── CARDS ─────────────────────────────────────────────── */
+.card{background:var(--navy2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--orange);margin-bottom:14px}
+.card-title-b{color:var(--blue-l)}
+
+/* ── FORM ─────────────────────────────────────────────── */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--sub);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.field input[type=text],.field input[type=url],.field textarea,.field select{width:100%;padding:9px 12px;background:var(--navy3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border .2s;resize:vertical}
+.field input[type=text]:focus,.field input[type=url]:focus,.field textarea:focus,.field select:focus{border-color:var(--orange)}
+.field textarea{min-height:72px;line-height:1.5}
+.field select{cursor:pointer}.field select option{background:var(--navy2)}
+.field input[type=color]{width:44px;height:32px;padding:3px;background:var(--navy3);border:1px solid var(--border);border-radius:7px;cursor:pointer;vertical-align:middle}
+.color-row{display:flex;align-items:center;gap:8px}
+.color-hex{flex:1;max-width:110px}
+.range-row{display:flex;align-items:center;gap:10px}
+.field input[type=range]{flex:1;accent-color:var(--orange)}
+.range-val{min-width:36px;text-align:right;font-size:12px;color:var(--orange);font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .topbar{height:auto;flex-direction:column;align-items:stretch;padding:10px 12px;gap:8px}
+  .topbar-left{justify-content:center}
+  .topbar-title{display:none}
+  .topbar-right{justify-content:center;gap:6px}
+  .tbtn{padding:7px 12px;font-size:12px}
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;display:flex;flex-wrap:wrap;padding:8px;gap:4px;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .sl{padding:0}
+  .sl-label{display:none}
+  .sl-btn{padding:7px 12px;border-radius:20px;font-size:12px;white-space:nowrap;width:auto}
+  .main{max-width:100vw;padding:16px 12px}
+}
+
+/* ── TOGGLE ─────────────────────────────────────────────── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-info .tl{font-size:13px;font-weight:600}
+.toggle-info .ts{font-size:11px;color:var(--sub);margin-top:2px}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:var(--navy3);border:1px solid var(--border);border-radius:22px;cursor:pointer;transition:.2s}
+.tslider::before{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;background:var(--sub);border-radius:50%;transition:.2s}
+.toggle input:checked+.tslider{background:rgba(239,126,4,.2);border-color:var(--orange)}
+.toggle input:checked+.tslider::before{transform:translateX(17px);background:var(--orange)}
+
+/* ── UPLOAD ZONE ─────────────────────────────────────────── */
+.upload-zone{position:relative;border:2px dashed var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .2s,background .2s;background:var(--navy3)}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--orange);background:rgba(239,126,4,.04)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;z-index:2}
+.upload-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:8px;pointer-events:none}
+.upload-placeholder svg{color:var(--sub);opacity:.6}
+.upload-placeholder span{font-size:12px;color:var(--sub);text-align:center;line-height:1.4}
+.upload-placeholder strong{color:var(--orange);font-weight:700}
+.upload-preview{width:100%;max-height:200px;object-fit:cover;display:none;border-radius:10px}
+.upload-preview-video{width:100%;max-height:200px;object-fit:cover;display:none;border-radius:10px}
+.upload-actions{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(6,15,30,.7);position:absolute;bottom:0;left:0;right:0;z-index:3;display:none}
+.upload-filename{font-size:11px;color:var(--sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upload-remove{padding:3px 10px;background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.3);border-radius:5px;color:#ff6b6b;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer;transition:all .15s;z-index:4;position:relative}
+.upload-remove:hover{background:rgba(255,107,107,.28)}
+.upload-note{font-size:11px;color:var(--sub);margin-top:6px;line-height:1.4}
+
+/* ── BG SELECTOR ─────────────────────────────────────────── */
+.bg-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.bg-card{border:2px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;background:var(--navy3)}
+.bg-card.selected{border-color:var(--orange);background:rgba(239,126,4,.08)}
+.bg-card-icon{font-size:22px;margin-bottom:4px}
+.bg-card-label{font-size:11px;font-weight:700;color:var(--sub)}
+.bg-card.selected .bg-card-label{color:var(--orange)}
+.bg-panel{display:none}.bg-panel.active{display:block}
+
+/* ── LIST ITEMS (FAQ / Press) ─────────────────────────────── */
+.list-item{background:var(--navy3);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px}
+.list-item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.list-item-num{font-size:10px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.1em}
+.remove-btn{padding:3px 10px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.25);border-radius:5px;color:#ff6b6b;font-size:11px;font-weight:600;font-family:var(--font);cursor:pointer;transition:all .15s}
+.remove-btn:hover{background:rgba(255,107,107,.2)}
+.add-btn{display:flex;align-items:center;gap:6px;padding:10px 16px;background:rgba(239,126,4,.08);border:1px dashed var(--orange);border-radius:10px;color:var(--orange);font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;transition:all .15s;width:100%;justify-content:center}
+.add-btn:hover{background:rgba(239,126,4,.15)}
+
+/* ── TOAST ─────────────────────────────────────────────── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-size:13px;font-weight:600;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(10px);opacity:0;transition:all .3s;pointer-events:none;z-index:9999}
+#toast.show{transform:none;opacity:1}
+#toast.ok{border-color:rgba(34,197,94,.4);color:#4ade80}
+#toast.err{border-color:rgba(255,107,107,.4);color:#ff6b6b}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <img src="logo.webp" alt="TrimControl" class="login-logo">
+    <h1>Back Office</h1>
+    <p>Accès administrateur — TrimControl Solutions</p>
+    <input type="password" id="pw-input" placeholder="Mot de passe" autocomplete="current-password">
+    <button class="login-btn" id="login-btn">Se connecter</button>
+    <div class="login-err" id="login-err">Mot de passe incorrect.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <img src="logo.webp" alt="TrimControl" class="topbar-logo">
+      <span class="topbar-title">Back Office</span>
+    </div>
+    <div class="topbar-right">
+      <a href="index.html" target="_blank" class="tbtn tbtn-view">↗ Voir le site</a>
+      <button class="tbtn tbtn-export" id="export-btn">⬇ Exporter</button>
+      <button class="tbtn tbtn-import" id="import-btn">⬆ Importer</button>
+      <input type="file" id="import-file" accept=".js" style="display:none">
+      <button class="tbtn tbtn-reset" id="reset-btn">↺ Réinitialiser</button>
+      <button class="tbtn tbtn-save" id="save-btn">✓ Enregistrer</button>
+      <button class="tbtn tbtn-out" id="logout-btn">Déconnexion</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="sl"><span class="sl-label">Apparence</span>
+        <button class="sl-btn active" data-panel="theme">🎨 Thème &amp; Couleurs</button>
+      </div>
+      <div class="sl"><span class="sl-label">Sections</span>
+        <button class="sl-btn" data-panel="visibility">👁 Visibilité</button>
+        <button class="sl-btn" data-panel="hero">⬛ Hero</button>
+        <button class="sl-btn" data-panel="statistiques">📊 Statistiques</button>
+        <button class="sl-btn" data-panel="histoire">📖 Histoire</button>
+        <button class="sl-btn" data-panel="voile">⛵ ePenon® Voile</button>
+        <button class="sl-btn" data-panel="animation">▶ Animation &amp; App</button>
+        <button class="sl-btn" data-panel="eolienne">💨 ePenon® Éolien</button>
+        <button class="sl-btn" data-panel="comment">🔧 Fonctionnement</button>
+        <button class="sl-btn" data-panel="mdes">👤 Témoignage</button>
+        <button class="sl-btn" data-panel="atouts">✅ Atouts</button>
+        <button class="sl-btn" data-panel="faq">❓ FAQ</button>
+        <button class="sl-btn" data-panel="presse">📰 Presse</button>
+        <button class="sl-btn" data-panel="cta">📬 CTA &amp; Footer</button>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div id="toast"></div>
+
+      <!-- THÈME -->
+      <div class="panel active" id="panel-theme">
+        <div class="panel-title">Thème &amp; Couleurs</div>
+        <div class="panel-sub">Logo, couleurs, typographie et tailles globales du site.</div>
+        <div class="card">
+          <div class="card-title">Logo de l'entreprise</div>
+          <p style="font-size:12px;color:var(--sub);margin-bottom:12px">Le logo apparaît dans la navigation et le footer. Formats recommandés : PNG transparent ou WebP, fond sombre.</p>
+          <div class="upload-zone" data-img-key="site.logo" id="uz-logo">
+            <input type="file" accept="image/*">
+            <div class="upload-placeholder">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Cliquer ou <strong>glisser votre logo</strong></span>
+            </div>
+            <img class="upload-preview" src="" alt="" style="max-height:100px;object-fit:contain;background:var(--navy);padding:12px">
+            <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+          </div>
+          <p class="upload-note">Le logo par défaut (logo.webp) est utilisé si aucun fichier n'est chargé ici.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Couleurs</div>
+          <div class="g2">
+            <div class="field"><label>Orange principal</label><div class="color-row"><input type="color" id="c-orange" value="#ef7e04"><input type="text" class="color-hex" id="c-orange-hex" value="#ef7e04"></div></div>
+            <div class="field"><label>Orange foncé</label><div class="color-row"><input type="color" id="c-oranged" value="#c56200"><input type="text" class="color-hex" id="c-oranged-hex" value="#c56200"></div></div>
+            <div class="field"><label>Bleu principal</label><div class="color-row"><input type="color" id="c-blue" value="#045cb4"><input type="text" class="color-hex" id="c-blue-hex" value="#045cb4"></div></div>
+            <div class="field"><label>Bleu clair</label><div class="color-row"><input type="color" id="c-bluel" value="#1c86c6"><input type="text" class="color-hex" id="c-bluel-hex" value="#1c86c6"></div></div>
+            <div class="field"><label>Fond sombre (Navy)</label><div class="color-row"><input type="color" id="c-navy" value="#060f1e"><input type="text" class="color-hex" id="c-navy-hex" value="#060f1e"></div></div>
+            <div class="field"><label>Fond clair</label><div class="color-row"><input type="color" id="c-light" value="#f4f6f9"><input type="text" class="color-hex" id="c-light-hex" value="#f4f6f9"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Typographie</div>
+          <div class="g2">
+            <div class="field"><label>Police principale</label>
+              <select id="font-family">
+                <option value="League Spartan">League Spartan</option>
+                <option value="Montserrat">Montserrat</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Inter">Inter</option>
+                <option value="Raleway">Raleway</option>
+                <option value="Nunito">Nunito</option>
+              </select>
+            </div>
+            <div class="field"><label>Taille de base</label>
+              <div class="range-row"><input type="range" id="font-size" min="13" max="20" value="16"><span class="range-val" id="font-size-val">16px</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISIBILITÉ -->
+      <div class="panel" id="panel-visibility">
+        <div class="panel-title">Visibilité des sections</div>
+        <div class="panel-sub">Afficher ou masquer des sections entières du site.</div>
+        <div class="card"><div id="visibility-list"></div></div>
+      </div>
+
+      <!-- HERO -->
+      <div class="panel" id="panel-hero">
+        <div class="panel-title">Section Hero</div>
+        <div class="panel-sub">Textes, boutons et fond du hero.</div>
+        <div class="card">
+          <div class="card-title">Textes</div>
+          <div class="field"><label>Badge</label><input type="text" data-key="hero.badge"></div>
+          <div class="g2">
+            <div class="field"><label>Titre ligne 1</label><input type="text" data-key="hero.title1"></div>
+            <div class="field"><label>Titre ligne 2</label><input type="text" data-key="hero.title2"></div>
+          </div>
+          <div class="field"><label>Sous-titre</label><textarea data-key="hero.subtitle" rows="2"></textarea></div>
+          <div class="g2">
+            <div class="field"><label>Bouton Voile</label><input type="text" data-key="hero.btn1"></div>
+            <div class="field"><label>Bouton Éolien</label><input type="text" data-key="hero.btn2"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Fond du Hero</div>
+          <div class="bg-cards">
+            <div class="bg-card selected" data-bg="particles"><div class="bg-card-icon">✦</div><div class="bg-card-label">Particules</div></div>
+            <div class="bg-card" data-bg="video"><div class="bg-card-icon">▶</div><div class="bg-card-label">Vidéo</div></div>
+            <div class="bg-card" data-bg="image"><div class="bg-card-icon">🖼</div><div class="bg-card-label">Image</div></div>
+          </div>
+          <div class="bg-panel active" id="bg-panel-particles">
+            <p style="color:var(--sub);font-size:13px">Animation canvas avec particules oranges (défaut).</p>
+          </div>
+          <div class="bg-panel" id="bg-panel-video">
+            <div class="field"><label>Type de source</label>
+              <select id="video-type">
+                <option value="youtube">YouTube (URL)</option>
+                <option value="mp4url">MP4 en ligne (URL)</option>
+                <option value="mp4file">Fichier MP4 depuis l'ordinateur</option>
+              </select>
+            </div>
+            <div id="video-url-zone">
+              <div class="field"><label>URL de la vidéo</label><input type="url" id="video-url" placeholder="https://www.youtube.com/watch?v=..."></div>
+            </div>
+            <div id="video-file-zone" style="display:none">
+              <div class="field"><label>Fichier vidéo (MP4, WebM)</label>
+                <div class="upload-zone" id="uz-hero-video">
+                  <input type="file" accept="video/*" id="hero-video-file">
+                  <div class="upload-placeholder">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    <span>Cliquer ou <strong>glisser une vidéo</strong></span>
+                  </div>
+                  <div class="upload-actions" id="ua-hero-video">
+                    <span class="upload-filename" id="fn-hero-video"></span>
+                    <button class="upload-remove" data-uz="hero-video">Supprimer</button>
+                  </div>
+                </div>
+                <p class="upload-note">⚠ Les fichiers vidéo sont stockés dans le navigateur. Préférez YouTube pour les grandes vidéos.</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-panel" id="bg-panel-image">
+            <div class="field"><label>Image de fond du hero</label>
+              <div class="upload-zone" id="uz-hero-img">
+                <input type="file" accept="image/*" id="hero-img-file">
+                <div class="upload-placeholder">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span>Cliquer ou <strong>glisser une image</strong></span>
+                </div>
+                <img class="upload-preview" id="prev-hero-img" src="" alt="">
+                <div class="upload-actions" id="ua-hero-img">
+                  <span class="upload-filename" id="fn-hero-img"></span>
+                  <button class="upload-remove" data-uz="hero-img">Supprimer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATISTIQUES -->
+      <div class="panel" id="panel-statistiques">
+        <div class="panel-title">Statistiques</div>
+        <div class="panel-sub">Les 4 chiffres clés de la bande statistiques.</div>
+        <div id="stats-list"></div>
+      </div>
+
+      <!-- HISTOIRE -->
+      <div class="panel" id="panel-histoire">
+        <div class="panel-title">Notre Histoire</div>
+        <div class="panel-sub">Section présentation de l'entreprise.</div>
+        <div class="card">
+          <div class="card-title">Textes</div>
+          <div class="field"><label>Label</label><input type="text" data-key="histoire.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="histoire.title"></div>
+          <div class="field"><label>Paragraphe 1</label><textarea data-key="histoire.text1"></textarea></div>
+          <div class="field"><label>Paragraphe 2</label><textarea data-key="histoire.text2"></textarea></div>
+          <div class="field"><label>Paragraphe 3</label><textarea data-key="histoire.text3"></textarea></div>
+          <div class="g2">
+            <div class="field"><label>Badge titre</label><input type="text" data-key="histoire.badgeTitle"></div>
+            <div class="field"><label>Badge sous-titre</label><input type="text" data-key="histoire.badgeSub"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Photo</div>
+          <div class="field">
+            <div class="upload-zone" data-img-key="histoire.image" id="uz-histoire">
+              <input type="file" accept="image/*">
+              <div class="upload-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Cliquer ou <strong>glisser une photo</strong></span></div>
+              <img class="upload-preview" src="" alt="">
+              <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VOILE -->
+      <div class="panel" id="panel-voile">
+        <div class="panel-title">ePenon® Voile</div>
+        <div class="panel-sub">Section complète voile et course au large.</div>
+        <div class="card">
+          <div class="card-title">En-tête</div>
+          <div class="field"><label>Titre</label><input type="text" data-key="voile.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="voile.desc"></textarea></div>
+          <div class="field"><label>Titre liste avantages</label><input type="text" data-key="voile.feat.title"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Kit inclus</div>
+          <div class="g3">
+            <div>
+              <div class="field"><label>Kit 1 — Titre</label><input type="text" data-key="voile.kit1.t"></div>
+              <div class="field"><label>Kit 1 — Détail</label><input type="text" data-key="voile.kit1.s"></div>
+            </div>
+            <div>
+              <div class="field"><label>Kit 2 — Titre</label><input type="text" data-key="voile.kit2.t"></div>
+              <div class="field"><label>Kit 2 — Détail</label><input type="text" data-key="voile.kit2.s"></div>
+            </div>
+            <div>
+              <div class="field"><label>Kit 3 — Titre</label><input type="text" data-key="voile.kit3.t"></div>
+              <div class="field"><label>Kit 3 — Détail</label><input type="text" data-key="voile.kit3.s"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Photo produit voile</div>
+          <div class="field">
+            <div class="upload-zone" data-img-key="voile.image" id="uz-voile">
+              <input type="file" accept="image/*">
+              <div class="upload-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Cliquer ou <strong>glisser une photo</strong></span></div>
+              <img class="upload-preview" src="" alt="">
+              <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIMATION & APP -->
+      <div class="panel" id="panel-animation">
+        <div class="panel-title">Animation &amp; Application</div>
+        <div class="panel-sub">Section GIF démonstration et application Windows.</div>
+        <div class="card">
+          <div class="card-title">Section Animation GIF</div>
+          <div class="field"><label>Label</label><input type="text" data-key="animation.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="animation.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="animation.desc"></textarea></div>
+          <div class="field"><label>GIF / Image animée</label>
+            <div class="upload-zone" data-img-key="animation.gif" id="uz-anim">
+              <input type="file" accept="image/*,image/gif">
+              <div class="upload-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>Cliquer ou <strong>glisser un GIF ou image</strong></span></div>
+              <img class="upload-preview" src="" alt="">
+              <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Section Application</div>
+          <div class="field"><label>Label</label><input type="text" data-key="appli.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="appli.title"></div>
+          <div class="field"><label>Texte 1</label><textarea data-key="appli.text1"></textarea></div>
+          <div class="field"><label>Texte 2</label><textarea data-key="appli.text2"></textarea></div>
+          <div class="g2">
+            <div class="field"><label>Screenshot 1</label>
+              <div class="upload-zone" data-img-key="appli.screen1" id="uz-app1">
+                <input type="file" accept="image/*">
+                <div class="upload-placeholder"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Screenshot 1</span></div>
+                <img class="upload-preview" src="" alt="">
+                <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+              </div>
+            </div>
+            <div class="field"><label>Screenshot 2</label>
+              <div class="upload-zone" data-img-key="appli.screen2" id="uz-app2">
+                <input type="file" accept="image/*">
+                <div class="upload-placeholder"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Screenshot 2</span></div>
+                <img class="upload-preview" src="" alt="">
+                <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ÉOLIEN -->
+      <div class="panel" id="panel-eolienne">
+        <div class="panel-title">ePenon® Éolien</div>
+        <div class="panel-sub">Section complète éolien et industrie.</div>
+        <div class="card">
+          <div class="card-title card-title-b">En-tête</div>
+          <div class="field"><label>Titre</label><input type="text" data-key="eolienne.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="eolienne.desc"></textarea></div>
+          <div class="field"><label>Titre liste avantages</label><input type="text" data-key="eolienne.feat.title"></div>
+        </div>
+        <div class="card">
+          <div class="card-title card-title-b">Statistiques éolien</div>
+          <div class="g2">
+            <div class="field"><label>Stat 1 — Chiffre</label><input type="text" data-key="eolienne.stat1n"></div>
+            <div class="field"><label>Stat 1 — Label</label><input type="text" data-key="eolienne.stat1l"></div>
+            <div class="field"><label>Stat 2 — Chiffre</label><input type="text" data-key="eolienne.stat2n"></div>
+            <div class="field"><label>Stat 2 — Label</label><input type="text" data-key="eolienne.stat2l"></div>
+            <div class="field"><label>Stat 3 — Chiffre</label><input type="text" data-key="eolienne.stat3n"></div>
+            <div class="field"><label>Stat 3 — Label</label><input type="text" data-key="eolienne.stat3l"></div>
+            <div class="field"><label>Stat 4 — Chiffre</label><input type="text" data-key="eolienne.stat4n"></div>
+            <div class="field"><label>Stat 4 — Label</label><input type="text" data-key="eolienne.stat4l"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title card-title-b">Photo pale éolienne</div>
+          <div class="field">
+            <div class="upload-zone" data-img-key="eolienne.image" id="uz-eolienne">
+              <input type="file" accept="image/*">
+              <div class="upload-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Cliquer ou <strong>glisser une photo</strong></span></div>
+              <img class="upload-preview" src="" alt="">
+              <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMENT -->
+      <div class="panel" id="panel-comment">
+        <div class="panel-title">Comment ça marche</div>
+        <div class="panel-sub">Section processus en 4 étapes.</div>
+        <div class="card">
+          <div class="card-title">En-tête</div>
+          <div class="field"><label>Label</label><input type="text" data-key="comment.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="comment.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="comment.desc"></textarea></div>
+        </div>
+        <div id="steps-list"></div>
+      </div>
+
+      <!-- TÉMOIGNAGE -->
+      <div class="panel" id="panel-mdes">
+        <div class="panel-title">Témoignage</div>
+        <div class="panel-sub">Section Michel Desjoyeaux.</div>
+        <div class="card">
+          <div class="card-title">Textes</div>
+          <div class="field"><label>Label</label><input type="text" data-key="mdes.eyebrow"></div>
+          <div class="field"><label>Citation</label><textarea data-key="mdes.quote" rows="3"></textarea></div>
+          <div class="g2">
+            <div class="field"><label>Nom</label><input type="text" data-key="mdes.name"></div>
+            <div class="field"><label>Rôle</label><input type="text" data-key="mdes.role"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Photo</div>
+          <div class="field">
+            <div class="upload-zone" data-img-key="mdes.image" id="uz-mdes">
+              <input type="file" accept="image/*">
+              <div class="upload-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Cliquer ou <strong>glisser une photo</strong></span></div>
+              <img class="upload-preview" src="" alt="">
+              <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Statistiques</div>
+          <div class="g3">
+            <div><div class="field"><label>Stat 1 — Chiffre</label><input type="text" data-key="mdes.stat1n"></div><div class="field"><label>Stat 1 — Label</label><input type="text" data-key="mdes.stat1l"></div></div>
+            <div><div class="field"><label>Stat 2 — Chiffre</label><input type="text" data-key="mdes.stat2n"></div><div class="field"><label>Stat 2 — Label</label><input type="text" data-key="mdes.stat2l"></div></div>
+            <div><div class="field"><label>Stat 3 — Chiffre</label><input type="text" data-key="mdes.stat3n"></div><div class="field"><label>Stat 3 — Label</label><input type="text" data-key="mdes.stat3l"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATOUTS -->
+      <div class="panel" id="panel-atouts">
+        <div class="panel-title">Nos Atouts</div>
+        <div class="panel-sub">6 cartes d'avantages concurrentiels.</div>
+        <div class="card">
+          <div class="card-title">En-tête</div>
+          <div class="field"><label>Label</label><input type="text" data-key="atouts.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="atouts.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="atouts.desc"></textarea></div>
+        </div>
+        <div id="atouts-list"></div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="panel" id="panel-faq">
+        <div class="panel-title">FAQ</div>
+        <div class="panel-sub">Questions fréquentes — ajoutez ou supprimez des questions.</div>
+        <div class="card">
+          <div class="card-title">En-tête</div>
+          <div class="field"><label>Label</label><input type="text" data-key="faq.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="faq.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="faq.desc"></textarea></div>
+        </div>
+        <div id="faq-list"></div>
+        <button class="add-btn" id="faq-add">+ Ajouter une question</button>
+      </div>
+
+      <!-- PRESSE -->
+      <div class="panel" id="panel-presse">
+        <div class="panel-title">Presse</div>
+        <div class="panel-sub">Articles de presse et médias.</div>
+        <div class="card">
+          <div class="card-title">En-tête</div>
+          <div class="field"><label>Label</label><input type="text" data-key="presse.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="presse.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="presse.desc"></textarea></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Logos presse (bande)</div>
+          <div class="field">
+            <div class="upload-zone" data-img-key="presse.logos" id="uz-presse-logos">
+              <input type="file" accept="image/*">
+              <div class="upload-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Cliquer ou <strong>glisser l'image logos presse</strong></span></div>
+              <img class="upload-preview" src="" alt="">
+              <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+        <div id="press-list"></div>
+        <button class="add-btn" id="press-add">+ Ajouter un article</button>
+      </div>
+
+      <!-- CTA & FOOTER -->
+      <div class="panel" id="panel-cta">
+        <div class="panel-title">CTA &amp; Footer</div>
+        <div class="panel-sub">Appel à l'action et pied de page.</div>
+        <div class="card">
+          <div class="card-title">Section CTA</div>
+          <div class="field"><label>Label</label><input type="text" data-key="cta.eyebrow"></div>
+          <div class="field"><label>Titre</label><input type="text" data-key="cta.title"></div>
+          <div class="field"><label>Description</label><textarea data-key="cta.desc"></textarea></div>
+          <div class="field"><label>Image de fond CTA</label>
+            <div class="upload-zone" data-img-key="cta.bg" id="uz-cta">
+              <input type="file" accept="image/*">
+              <div class="upload-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Cliquer ou <strong>glisser une image</strong></span></div>
+              <img class="upload-preview" src="" alt="">
+              <div class="upload-actions"><span class="upload-filename"></span><button class="upload-remove">Supprimer</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Footer</div>
+          <div class="field"><label>Description</label><textarea data-key="footer.desc"></textarea></div>
+          <div class="field"><label>Copyright</label><input type="text" data-key="footer.copy"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+var PASS='trimcontrol2024',LS_KEY='tc_settings';
+var settings={};
+
+function loadSettings(){try{settings=JSON.parse(localStorage.getItem(LS_KEY)||'{}')}catch(e){settings={}}}
+function saveSettings(){localStorage.setItem(LS_KEY,JSON.stringify(settings))}
+
+function get(path,fallback){
+  var parts=path.split('.'),obj=settings;
+  for(var i=0;i<parts.length;i++){if(obj==null||typeof obj!=='object')return fallback!==undefined?fallback:'';obj=obj[parts[i]]}
+  return obj!==undefined&&obj!==null?obj:(fallback!==undefined?fallback:'');
+}
+function set(path,val){
+  var parts=path.split('.'),obj=settings;
+  for(var i=0;i<parts.length-1;i++){if(typeof obj[parts[i]]!=='object'||obj[parts[i]]===null)obj[parts[i]]={};obj=obj[parts[i]]}
+  obj[parts[parts.length-1]]=val;
+}
+
+/* ── INDEXEDDB (images & vidéos — espace illimité) ──── */
+var IDB=(function(){
+  var DB='tc_media',VER=1,ST='images',_db=null;
+  function open(cb){
+    if(_db){cb(_db);return}
+    var r=indexedDB.open(DB,VER);
+    r.onupgradeneeded=function(e){e.target.result.createObjectStore(ST)};
+    r.onsuccess=function(e){_db=e.target.result;cb(_db)};
+    r.onerror=function(){cb(null)};
+  }
+  return {
+    set:function(key,val){open(function(db){if(!db)return;db.transaction(ST,'readwrite').objectStore(ST).put(val,key)})},
+    get:function(key,cb){open(function(db){if(!db){cb(null);return}var r=db.transaction(ST,'readonly').objectStore(ST).get(key);r.onsuccess=function(){cb(r.result||null)};r.onerror=function(){cb(null)}})},
+    del:function(key){open(function(db){if(!db)return;db.transaction(ST,'readwrite').objectStore(ST).delete(key)})},
+    clear:function(cb){open(function(db){if(!db){if(cb)cb();return}var tx=db.transaction(ST,'readwrite');tx.objectStore(ST).clear();if(cb)tx.oncomplete=cb})},
+    getAll:function(cb){open(function(db){
+      if(!db){cb({});return}
+      var out={};
+      var cursor=db.transaction(ST,'readonly').objectStore(ST).openCursor();
+      cursor.onsuccess=function(e){
+        var c=e.target.result;
+        if(c){out[c.key]=c.value;c.continue()}
+        else cb(out);
+      };
+      cursor.onerror=function(){cb(out)};
+    })}
+  };
+})();
+
+/* ── LOGIN ─────────────────────────────────────────── */
+var $=function(id){return document.getElementById(id)};
+$('login-btn').addEventListener('click',doLogin);
+$('pw-input').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+function doLogin(){
+  if($('pw-input').value===PASS){$('login-screen').style.display='none';$('app').style.display='block';initApp()}
+  else{$('login-err').style.display='block';$('pw-input').value='';$('pw-input').focus()}
+}
+$('logout-btn').addEventListener('click',function(){$('app').style.display='none';$('login-screen').style.display='flex';$('pw-input').value='';$('login-err').style.display='none'});
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+document.querySelectorAll('.sl-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.sl-btn').forEach(function(b){b.classList.remove('active')});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+    btn.classList.add('active');
+    var p=document.getElementById('panel-'+btn.dataset.panel);
+    if(p)p.classList.add('active');
+  });
+});
+
+/* ── TOAST ─────────────────────────────────────────── */
+var toastEl=$('toast'),toastT;
+function toast(msg,type){toastEl.textContent=msg;toastEl.className='show '+(type||'ok');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.className=''},2800)}
+
+/* ── FILE UPLOAD (via IndexedDB) ─────────────────────── */
+function setupUploadZone(zone){
+  var key=zone.dataset.imgKey;
+  if(!key)return;
+  var fileInput=zone.querySelector('input[type=file]');
+  var preview=zone.querySelector('.upload-preview');
+  var placeholder=zone.querySelector('.upload-placeholder');
+  var actions=zone.querySelector('.upload-actions');
+  var filename=zone.querySelector('.upload-filename');
+  var removeBtn=zone.querySelector('.upload-remove');
+
+  function showFile(dataUrl,name){
+    if(preview){preview.src=dataUrl;preview.style.display='block'}
+    if(placeholder)placeholder.style.display='none';
+    if(actions)actions.style.display='flex';
+    if(filename)filename.textContent=name||'';
+  }
+  function clearFile(){
+    IDB.del(key);
+    if(preview){preview.src='';preview.style.display='none'}
+    if(placeholder)placeholder.style.display='flex';
+    if(actions)actions.style.display='none';
+    if(fileInput)fileInput.value='';
+  }
+  function readAndStore(file){
+    var reader=new FileReader();
+    reader.onload=function(ev){IDB.set(key,ev.target.result);showFile(ev.target.result,file.name)};
+    reader.readAsDataURL(file);
+  }
+
+  /* Charger depuis IDB */
+  IDB.get(key,function(val){if(val)showFile(val,'(fichier enregistré)')});
+
+  if(fileInput){fileInput.addEventListener('change',function(e){var f=e.target.files[0];if(f)readAndStore(f)})}
+  if(removeBtn){removeBtn.addEventListener('click',function(e){e.stopPropagation();clearFile()})}
+
+  zone.addEventListener('dragover',function(e){e.preventDefault();zone.classList.add('drag-over')});
+  zone.addEventListener('dragleave',function(){zone.classList.remove('drag-over')});
+  zone.addEventListener('drop',function(e){
+    e.preventDefault();zone.classList.remove('drag-over');
+    var f=e.dataTransfer.files[0];
+    if(f&&f.type.startsWith('image/'))readAndStore(f);
+  });
+}
+
+/* ── HERO VIDEO SPECIAL ──────────────────────────────── */
+function initHeroVideo(){
+  var vtSel=$('video-type'),vuInput=$('video-url');
+  var urlZone=$('video-url-zone'),fileZone=$('video-file-zone');
+  var fileInput=$('hero-video-file');
+  var actions=$('ua-hero-video'),fn=$('fn-hero-video');
+  var removeBtn=actions?actions.querySelector('.upload-remove'):null;
+
+  var savedType=get('hero.videoType','youtube');
+  if(vtSel)vtSel.value=savedType;
+  if(vuInput)vuInput.value=get('hero.videoUrl','');
+
+  function toggleZones(){
+    var v=vtSel?vtSel.value:'youtube';
+    if(urlZone)urlZone.style.display=(v==='mp4file')?'none':'block';
+    if(fileZone)fileZone.style.display=(v==='mp4file')?'block':'none';
+  }
+  if(vtSel){vtSel.addEventListener('change',function(){set('hero.videoType',vtSel.value);toggleZones()});toggleZones()}
+  if(vuInput){vuInput.addEventListener('input',function(){set('hero.videoUrl',vuInput.value)})}
+
+  /* Charger vidéo depuis IDB si existante */
+  IDB.get('hero.videoFile',function(val){if(val&&fn){fn.textContent='(vidéo enregistrée)';if(actions)actions.style.display='flex'}});
+
+  if(fileInput){
+    fileInput.addEventListener('change',function(e){
+      var file=e.target.files[0];if(!file)return;
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        IDB.set('hero.videoFile',ev.target.result);
+        set('hero.videoType','mp4');
+        if(fn)fn.textContent=file.name;
+        if(actions)actions.style.display='flex';
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  if(removeBtn){removeBtn.addEventListener('click',function(){IDB.del('hero.videoFile');set('hero.videoType','youtube');if(fn)fn.textContent='';if(actions)actions.style.display='none';if(fileInput)fileInput.value=''})}
+}
+
+/* ── HERO BG SELECTOR ────────────────────────────────── */
+function initHeroBg(){
+  var bgType=get('hero.bgType','particles');
+  document.querySelectorAll('.bg-card').forEach(function(card){
+    card.classList.toggle('selected',card.dataset.bg===bgType);
+    card.addEventListener('click',function(){
+      document.querySelectorAll('.bg-card').forEach(function(c){c.classList.remove('selected')});
+      document.querySelectorAll('.bg-panel').forEach(function(p){p.classList.remove('active')});
+      card.classList.add('selected');
+      var p=document.getElementById('bg-panel-'+card.dataset.bg);
+      if(p)p.classList.add('active');
+      set('hero.bgType',card.dataset.bg);
+    });
+  });
+  document.querySelectorAll('.bg-panel').forEach(function(p){p.classList.remove('active')});
+  var active=document.getElementById('bg-panel-'+bgType);
+  if(active)active.classList.add('active');
+  initHeroVideo();
+
+  // hero img file upload
+  var heroImgFile=$('hero-img-file');
+  var heroImgPrev=$('prev-hero-img');
+  var heroImgFn=$('fn-hero-img');
+  var heroImgActions=$('ua-hero-img');
+  var heroRemove=heroImgActions?heroImgActions.querySelector('.upload-remove'):null;
+
+  /* Charger image hero depuis IDB */
+  IDB.get('hero.imageBg',function(val){
+    if(val&&heroImgPrev){heroImgPrev.src=val;heroImgPrev.style.display='block';if(heroImgActions)heroImgActions.style.display='flex';var ph=$('uz-hero-img').querySelector('.upload-placeholder');if(ph)ph.style.display='none'}
+  });
+
+  if(heroImgFile){
+    heroImgFile.addEventListener('change',function(e){
+      var file=e.target.files[0];if(!file)return;
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        IDB.set('hero.imageBg',ev.target.result);
+        if(heroImgPrev){heroImgPrev.src=ev.target.result;heroImgPrev.style.display='block'}
+        if(heroImgFn)heroImgFn.textContent=file.name;
+        if(heroImgActions)heroImgActions.style.display='flex';
+        var ph=$('uz-hero-img').querySelector('.upload-placeholder');if(ph)ph.style.display='none';
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  if(heroRemove){heroRemove.addEventListener('click',function(){IDB.del('hero.imageBg');if(heroImgPrev){heroImgPrev.src='';heroImgPrev.style.display='none'}if(heroImgActions)heroImgActions.style.display='none';var ph=$('uz-hero-img').querySelector('.upload-placeholder');if(ph)ph.style.display='flex';if(heroImgFile)heroImgFile.value=''})}
+}
+
+/* ── COLORS ──────────────────────────────────────────── */
+var colorFields=[
+  {p:'c-orange',h:'c-orange-hex',path:'theme.orange',def:'#ef7e04'},
+  {p:'c-oranged',h:'c-oranged-hex',path:'theme.orangeD',def:'#c56200'},
+  {p:'c-blue',h:'c-blue-hex',path:'theme.blue',def:'#045cb4'},
+  {p:'c-bluel',h:'c-bluel-hex',path:'theme.blueL',def:'#1c86c6'},
+  {p:'c-navy',h:'c-navy-hex',path:'theme.navy',def:'#060f1e'},
+  {p:'c-light',h:'c-light-hex',path:'theme.light',def:'#f4f6f9'},
+];
+function initColors(){
+  colorFields.forEach(function(cf){
+    var picker=$(cf.p),hex=$(cf.h);if(!picker||!hex)return;
+    var sv=get(cf.path);if(sv){picker.value=sv;hex.value=sv}
+    picker.addEventListener('input',function(){hex.value=picker.value;set(cf.path,picker.value)});
+    hex.addEventListener('input',function(){if(/^#[0-9a-fA-F]{6}$/.test(hex.value)){picker.value=hex.value;set(cf.path,hex.value)}});
+  });
+}
+
+/* ── FONTS ───────────────────────────────────────────── */
+function initFonts(){
+  var sel=$('font-family'),sz=$('font-size'),szv=$('font-size-val');
+  if(sel)sel.value=get('theme.font','League Spartan');
+  if(sz){sz.value=get('theme.fontSizeBase',16);if(szv)szv.textContent=sz.value+'px'}
+  if(sel)sel.addEventListener('change',function(){set('theme.font',sel.value)});
+  if(sz)sz.addEventListener('input',function(){if(szv)szv.textContent=sz.value+'px';set('theme.fontSizeBase',parseInt(sz.value))});
+}
+
+/* ── VISIBILITY ──────────────────────────────────────── */
+var SECTIONS=[
+  {id:'statistiques',label:'Statistiques',sub:'Bande chiffres clés'},
+  {id:'histoire',label:'Notre Histoire',sub:'Présentation entreprise'},
+  {id:'voile',label:'ePenon® Voile',sub:'Section voile complète'},
+  {id:'animation',label:'Animation GIF',sub:'Démonstration'},
+  {id:'appli',label:'Application',sub:'App Windows & mobile'},
+  {id:'eolienne',label:'ePenon® Éolien',sub:'Section éolien complète'},
+  {id:'comment',label:'Fonctionnement',sub:'4 étapes'},
+  {id:'mdesjoyeaux',label:'Témoignage',sub:'Michel Desjoyeaux'},
+  {id:'atouts',label:'Nos Atouts',sub:'6 avantages'},
+  {id:'faq',label:'FAQ',sub:'Questions fréquentes'},
+  {id:'presse',label:'Presse',sub:'Articles médias'},
+  {id:'cta',label:'CTA',sub:'Appel à l\'action'},
+];
+function buildVisibility(){
+  var list=$('visibility-list');list.innerHTML='';
+  SECTIONS.forEach(function(sec){
+    var visible=get('sections.'+sec.id,true);
+    var row=document.createElement('div');row.className='toggle-row';
+    row.innerHTML='<div class="toggle-info"><div class="tl">'+sec.label+'</div><div class="ts">'+sec.sub+'</div></div>'+
+      '<label class="toggle"><input type="checkbox"'+(visible?' checked':'')+' data-sec="'+sec.id+'"><span class="tslider"></span></label>';
+    list.appendChild(row);
+  });
+  list.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+    cb.addEventListener('change',function(){set('sections.'+cb.dataset.sec,cb.checked)});
+  });
+}
+
+/* ── DATA-KEY FIELDS ─────────────────────────────────── */
+function bindKeys(){
+  document.querySelectorAll('[data-key]').forEach(function(el){
+    var key=el.dataset.key;
+    el.value=get(key,'');
+    el.addEventListener('input',function(){set(key,el.value)});
+  });
+}
+
+/* ── STATS ───────────────────────────────────────────── */
+var DEF_STATS=[
+  {num:'36',label:'ePenons® par récepteur'},
+  {num:'800j',label:'Jours d\'autonomie mode éco'},
+  {num:'15 ans',label:'De R&D par Mer Agitée'},
+  {num:'Vendée Globe',label:'Testé en course'}
+];
+function buildStats(){
+  var c=$('stats-list');c.innerHTML='';
+  for(var i=0;i<4;i++){
+    var d=DEF_STATS[i];
+    var card=document.createElement('div');card.className='card';
+    card.innerHTML='<div class="card-title">Statistique '+(i+1)+'</div><div class="g2">'+
+      '<div class="field"><label>Chiffre / Valeur</label><input type="text" data-key="stat.'+i+'.num" placeholder="'+d.num+'"></div>'+
+      '<div class="field"><label>Label</label><input type="text" data-key="stat.'+i+'.label" placeholder="'+d.label+'"></div></div>';
+    c.appendChild(card);
+    card.querySelectorAll('[data-key]').forEach(function(el){el.value=get(el.dataset.key,'');el.addEventListener('input',function(){set(el.dataset.key,el.value)})});
+  }
+}
+
+/* ── STEPS ───────────────────────────────────────────── */
+var DEF_STEPS=['Déballage du Kit','Fixation sur la Voile','Récepteur au Cockpit','Analysez & Gagnez'];
+function buildSteps(){
+  var c=$('steps-list');c.innerHTML='';
+  for(var i=1;i<=4;i++){
+    var card=document.createElement('div');card.className='card';
+    card.innerHTML='<div class="card-title">Étape '+i+'</div>'+
+      '<div class="field"><label>Titre</label><input type="text" data-key="step.'+i+'.title" placeholder="'+DEF_STEPS[i-1]+'"></div>'+
+      '<div class="field"><label>Description</label><textarea data-key="step.'+i+'.desc"></textarea></div>';
+    c.appendChild(card);
+    card.querySelectorAll('[data-key]').forEach(function(el){el.value=get(el.dataset.key,'');el.addEventListener('input',function(){set(el.dataset.key,el.value)})});
+  }
+}
+
+/* ── ATOUTS ──────────────────────────────────────────── */
+var DEF_ATOUTS=['Éprouvé en Course','Jusqu\'à 800 Jours','Installation Rapide','Application Dédiée','36 Unités / Récepteur','Pilote Auto NKE'];
+function buildAtouts(){
+  var c=$('atouts-list');c.innerHTML='';
+  for(var i=1;i<=6;i++){
+    var card=document.createElement('div');card.className='card';
+    card.innerHTML='<div class="card-title">Atout '+i+'</div>'+
+      '<div class="field"><label>Titre</label><input type="text" data-key="atout.'+i+'.title" placeholder="'+DEF_ATOUTS[i-1]+'"></div>'+
+      '<div class="field"><label>Description</label><textarea data-key="atout.'+i+'.desc"></textarea></div>';
+    c.appendChild(card);
+    card.querySelectorAll('[data-key]').forEach(function(el){el.value=get(el.dataset.key,'');el.addEventListener('input',function(){set(el.dataset.key,el.value)})});
+  }
+}
+
+/* ── FAQ ─────────────────────────────────────────────── */
+var faqItems=[];
+var DEF_FAQ=[
+  {q:'Que comprend le kit TrimControl™ ?',a:'Le kit de base TrimControl™ inclut 2 ePenons®, 1 récepteur et notre application Windows.'},
+  {q:'Peut-on ajouter des ePenons® supplémentaires ?',a:'Oui. Jusqu\'à 36 ePenons® peuvent être affichés sur le même récepteur et le même logiciel.'},
+  {q:'Quelle est l\'autonomie des ePenons® ?',a:'100 jours à 8 Hz, 200 jours à 4 Hz, 400 jours à 2 Hz. En mode éco sans lumière : jusqu\'à 800 jours.'},
+  {q:'Pour quelles voiles sont-ils adaptés ?',a:'Grand-voile, trinquette, foc. Spi non recommandé. Efficacité optimale à partir de 7–8 nœuds d\'AWS.'},
+  {q:'Connexion au pilote automatique ?',a:'Oui. Mode ePenon® opérationnel avec le processeur HR de NKE.'},
+  {q:'Comment placer les ePenons® ?',a:'Pour une paire : 30% du guindant, 10% en longitudinal. Pour deux paires : 30% et 75% du guindant.'},
+  {q:'À partir de quelle taille de bateau ?',a:'À partir de 10 m. Plus le bateau est grand, plus l\'ePenon® est utile.'}
+];
+function buildFaq(){
+  var saved=get('faq.items');
+  if(saved&&Array.isArray(saved)&&saved.length)faqItems=saved;
+  else faqItems=DEF_FAQ.map(function(f){return{q:f.q,a:f.a}});
+  renderFaq();
+}
+function renderFaq(){
+  var c=$('faq-list');c.innerHTML='';
+  faqItems.forEach(function(item,idx){
+    var div=document.createElement('div');div.className='list-item';
+    div.innerHTML='<div class="list-item-head"><span class="list-item-num">Question '+(idx+1)+'</span><button class="remove-btn" data-idx="'+idx+'">Supprimer</button></div>'+
+      '<div class="field"><label>Question</label><input type="text" value="'+esc(item.q||'')+'" data-fq="'+idx+'"></div>'+
+      '<div class="field"><label>Réponse</label><textarea data-fa="'+idx+'">'+esc(item.a||'')+'</textarea></div>';
+    c.appendChild(div);
+  });
+  c.querySelectorAll('[data-fq]').forEach(function(el){el.addEventListener('input',function(){faqItems[parseInt(el.dataset.fq)].q=el.value;set('faq.items',faqItems)})});
+  c.querySelectorAll('[data-fa]').forEach(function(el){el.addEventListener('input',function(){faqItems[parseInt(el.dataset.fa)].a=el.value;set('faq.items',faqItems)})});
+  c.querySelectorAll('.remove-btn').forEach(function(btn){btn.addEventListener('click',function(){faqItems.splice(parseInt(btn.dataset.idx),1);set('faq.items',faqItems);renderFaq()})});
+}
+$('faq-add').addEventListener('click',function(){faqItems.push({q:'Nouvelle question',a:'Réponse à compléter.'});set('faq.items',faqItems);renderFaq()});
+
+/* ── PRESSE ──────────────────────────────────────────── */
+var pressItems=[];
+var DEF_PRESS=[
+  {date:'3 Juillet 2024',src:'Énergies de la Mer',hl:'De la voile à la pale — l\'ePenon® franchit une nouvelle frontière'},
+  {date:'31 Mai 2023',src:'Voile et Voiliers',hl:'« Petite révolution » — un penon électronique pour mieux barrer de nuit'},
+  {date:'7 Novembre 2022',src:'Ouest France',hl:'Des voiles aux éoliennes — l\'ePenon® et l\'énergie renouvelable'},
+  {date:'31 Octobre 2022',src:'Ouest France',hl:'Piloter un Class40 à l\'aveugle — c\'est possible grâce à TrimControl'},
+  {date:'28 Mai 2019',src:'Europe 1',hl:'TrimControl : un capteur permet d\'optimiser la performance des éoliennes'},
+  {date:'2 Avril 2021',src:'Ouest France',hl:'Les penons électroniques : de la course au large vers l\'éolien'},
+];
+function buildPress(){
+  var saved=get('press.items');
+  if(saved&&Array.isArray(saved)&&saved.length)pressItems=saved;
+  else pressItems=DEF_PRESS.map(function(p){return{date:p.date,src:p.src,hl:p.hl}});
+  renderPress();
+}
+function renderPress(){
+  var c=$('press-list');c.innerHTML='';
+  pressItems.forEach(function(item,idx){
+    var div=document.createElement('div');div.className='list-item';
+    div.innerHTML='<div class="list-item-head"><span class="list-item-num">Article '+(idx+1)+'</span><button class="remove-btn" data-idx="'+idx+'">Supprimer</button></div>'+
+      '<div class="g2"><div class="field"><label>Date</label><input type="text" value="'+esc(item.date||'')+'" data-pd="'+idx+'"></div>'+
+      '<div class="field"><label>Source</label><input type="text" value="'+esc(item.src||'')+'" data-ps="'+idx+'"></div></div>'+
+      '<div class="field"><label>Titre</label><input type="text" value="'+esc(item.hl||'')+'" data-ph="'+idx+'"></div>';
+    c.appendChild(div);
+  });
+  c.querySelectorAll('[data-pd]').forEach(function(el){el.addEventListener('input',function(){pressItems[parseInt(el.dataset.pd)].date=el.value;set('press.items',pressItems)})});
+  c.querySelectorAll('[data-ps]').forEach(function(el){el.addEventListener('input',function(){pressItems[parseInt(el.dataset.ps)].src=el.value;set('press.items',pressItems)})});
+  c.querySelectorAll('[data-ph]').forEach(function(el){el.addEventListener('input',function(){pressItems[parseInt(el.dataset.ph)].hl=el.value;set('press.items',pressItems)})});
+  c.querySelectorAll('.remove-btn').forEach(function(btn){btn.addEventListener('click',function(){pressItems.splice(parseInt(btn.dataset.idx),1);set('press.items',pressItems);renderPress()})});
+}
+$('press-add').addEventListener('click',function(){pressItems.push({date:'2024',src:'Média',hl:'Titre de l\'article'});set('press.items',pressItems);renderPress()});
+
+/* ── EXPORT / IMPORT ─────────────────────────────────── */
+$('export-btn').addEventListener('click',function(){
+  saveSettings();
+  IDB.getAll(function(images){
+    var payload={
+      version:1,
+      exported:new Date().toISOString(),
+      settings:JSON.parse(localStorage.getItem(LS_KEY)||'{}'),
+      images:images
+    };
+    var js='window.TC_EXPORT='+JSON.stringify(payload)+';';
+    var blob=new Blob([js],{type:'application/javascript'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='trimcontrol-backup.js';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('Sauvegarde exportée ✓','ok');
+  });
+});
+
+$('import-btn').addEventListener('click',function(){$('import-file').click()});
+
+$('import-file').addEventListener('change',function(e){
+  var file=e.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var code=ev.target.result;
+      var fn=new Function(code+'return window.TC_EXPORT;');
+      var data=fn();
+      if(!data||data.version!==1)throw new Error('Format invalide');
+      localStorage.setItem(LS_KEY,JSON.stringify(data.settings||{}));
+      var keys=Object.keys(data.images||{});
+      var done=0;
+      if(keys.length===0){settings={};initApp();toast('Import réussi ✓','ok');return}
+      keys.forEach(function(k){
+        IDB.set(k,data.images[k]);
+        done++;
+        if(done===keys.length){settings={};initApp();toast('Import réussi ✓','ok')}
+      });
+    }catch(err){toast('Fichier invalide : '+err.message,'err')}
+  };
+  reader.readAsText(file);
+  $('import-file').value='';
+});
+
+/* ── SAVE / RESET ────────────────────────────────────── */
+$('save-btn').addEventListener('click',function(){saveSettings();toast('Modifications enregistrées ✓','ok')});
+$('reset-btn').addEventListener('click',function(){
+  if(!confirm('Réinitialiser tous les paramètres ? Cette action est irréversible.'))return;
+  localStorage.removeItem(LS_KEY);
+  IDB.clear(function(){
+    settings={};faqItems=[];pressItems=[];
+    initApp();toast('Paramètres réinitialisés','ok');
+  });
+});
+
+/* ── UTILS ───────────────────────────────────────────── */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ── INIT ────────────────────────────────────────────── */
+function initApp(){
+  loadSettings();
+  initColors();
+  initFonts();
+  buildVisibility();
+  initHeroBg();
+  bindKeys();
+  buildStats();
+  buildSteps();
+  buildAtouts();
+  buildFaq();
+  buildPress();
+  document.querySelectorAll('.upload-zone[data-img-key]').forEach(setupUploadZone);
+}
+</script>
+</body>
+</html>

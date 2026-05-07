@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrimControl.Solutions — L'ePenon® du Futur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gfl" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#060f1e;--navy2:#0b1a2e;--navy3:#102038;
+  --light:#f4f6f9;--light2:#eaecf0;
+  --border:rgba(255,255,255,.08);--border-l:rgba(0,0,0,.08);
+  --text-d:#edf3ff;--sub-d:#6b8dae;
+  --text-l:#0d1e33;--sub-l:#4a6580;--muted:#334966;
+  --orange:#ef7e04;--orange-d:#c56200;
+  --blue:#045cb4;--blue-l:#1c86c6;--blue-d:#023d80;
+  --font:'League Spartan',sans-serif;
+  --nav-h:70px;--sp:clamp(72px,9vw,120px);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);font-size:16px;line-height:1.65;overflow-x:hidden;background:var(--navy);color:var(--text-d)}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--navy)}::-webkit-scrollbar-thumb{background:var(--orange-d);border-radius:3px}
+
+/* ── UTILS ─────────────────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.r{opacity:0;transform:translateY(26px);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1)}
+.r.in{opacity:1;transform:none}
+.d1{transition-delay:.09s}.d2{transition-delay:.18s}.d3{transition-delay:.27s}.d4{transition-delay:.36s}
+.eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+.eyebrow-b{color:var(--blue-l)}
+.sec-t-d{font-size:clamp(30px,4.5vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.02;color:var(--text-d);margin-bottom:16px}
+.sec-t-l{font-size:clamp(30px,4.5vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.02;color:var(--text-l);margin-bottom:16px}
+.sec-s-d{font-size:17px;color:var(--sub-d);max-width:540px;margin:0 auto;font-weight:400;line-height:1.72}
+.sec-s-l{font-size:17px;color:var(--sub-l);max-width:540px;margin:0 auto;font-weight:400;line-height:1.72}
+.sec-head{text-align:center;margin-bottom:clamp(40px,6vw,72px)}
+.btn-o{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#fff;border:none;border-radius:50px;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;text-decoration:none;box-shadow:0 4px 24px rgba(239,126,4,.3);transition:all .3s cubic-bezier(.16,1,.3,1)}
+.btn-o:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(239,126,4,.45)}
+.btn-b{background:linear-gradient(135deg,var(--blue),var(--blue-d));box-shadow:0 4px 24px rgba(4,92,180,.32)}
+.btn-b:hover{box-shadow:0 10px 36px rgba(4,92,180,.48)}
+.btn-ghost-d{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:transparent;color:var(--text-d);border:1.5px solid rgba(255,255,255,.15);border-radius:50px;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;text-decoration:none;transition:all .25s}
+.btn-ghost-d:hover{border-color:rgba(239,126,4,.5);background:rgba(239,126,4,.07)}
+.btn-ghost-l{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:transparent;color:var(--text-l);border:1.5px solid rgba(0,0,0,.13);border-radius:50px;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;text-decoration:none;transition:all .25s}
+.btn-ghost-l:hover{border-color:var(--orange);color:var(--orange)}
+.btns{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btns.center{justify-content:center}
+.arr{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px}
+
+/* ── NAV ────────────────────────────────────────────── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);display:flex;align-items:center;transition:background .35s,border-color .35s;border-bottom:1px solid transparent}
+nav.stuck{background:rgba(6,15,30,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom-color:var(--border)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.logo{display:flex;align-items:center;text-decoration:none}
+.site-logo{height:38px;width:auto;max-width:180px;object-fit:contain}
+.nav-links{display:flex;align-items:center;gap:28px;list-style:none}
+.nav-links a{font-size:13px;font-weight:600;color:var(--sub-d);text-decoration:none;transition:color .2s;letter-spacing:.01em}
+.nav-links a:hover,.nav-links a.active{color:var(--text-d)}
+.nav-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--orange);margin-right:5px;vertical-align:middle;opacity:0;transition:opacity .2s}
+.nav-links a.active .nav-dot{opacity:1}
+.nav-r{display:flex;align-items:center;gap:12px}
+.btn-nav{display:inline-flex;align-items:center;padding:9px 22px;background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#fff;border:none;border-radius:50px;font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;text-decoration:none;box-shadow:0 3px 16px rgba(239,126,4,.28);transition:opacity .2s,transform .2s}
+.btn-nav:hover{opacity:.88;transform:translateY(-1px)}
+.burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.burger span{display:block;width:22px;height:2px;background:var(--text-d);border-radius:2px}
+.mob{display:none;position:fixed;inset:0;z-index:99;background:rgba(6,15,30,.97);backdrop-filter:blur(24px);flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.mob.open{display:flex}
+.mob a{font-size:26px;font-weight:900;color:var(--text-d);text-decoration:none;transition:color .2s}
+.mob a:hover{color:var(--orange)}
+.mob-x{position:absolute;top:22px;right:24px;background:none;border:none;color:var(--sub-d);font-size:28px;cursor:pointer}
+
+/* ── HERO ────────────────────────────────────────────── */
+#hero{position:relative;height:100vh;min-height:680px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#cv{position:absolute;inset:0;z-index:0}
+.hero-video-bg{position:absolute;inset:0;z-index:0;display:none;overflow:hidden;background:#000}
+.hero-video-bg video{width:100%;height:100%;object-fit:cover}
+.hero-video-bg iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:100vh;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:none;pointer-events:none}
+.hero-img-bg{position:absolute;inset:0;z-index:0;display:none;background-size:cover;background-position:center}
+.hero-img-bg::after{content:'';position:absolute;inset:0;background:rgba(4,9,15,.52)}
+.hero-overlay{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 90% 55% at 50% -5%,rgba(4,92,180,.2) 0%,transparent 60%),radial-gradient(ellipse 55% 40% at 50% 110%,rgba(239,126,4,.09) 0%,transparent 55%)}
+.hero-grid{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(239,126,4,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(239,126,4,.02) 1px,transparent 1px);background-size:68px 68px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 15%,transparent 72%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 15%,transparent 72%)}
+.hero-in{position:relative;z-index:2;max-width:900px;padding:0 24px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;background:rgba(239,126,4,.09);border:1px solid rgba(239,126,4,.22);border-radius:50px;font-size:11px;font-weight:700;color:var(--orange);letter-spacing:.09em;text-transform:uppercase;margin-bottom:32px}
+.bdot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 6px var(--orange)}50%{opacity:.4;box-shadow:none}}
+.hero-h1{font-size:clamp(52px,10vw,108px);font-weight:900;line-height:.92;letter-spacing:-.04em;margin-bottom:16px}
+.hero-h1 .l1{display:block;color:var(--text-d)}
+.hero-h1 .l2{display:block;background:linear-gradient(110deg,#fff 5%,var(--orange) 55%,#e8a34a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(15px,2vw,18px);color:var(--sub-d);max-width:540px;margin:0 auto 40px;font-weight:400;line-height:1.7}
+.hero-btns{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.sh-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sh-m{width:22px;height:34px;border:1.5px solid rgba(239,126,4,.3);border-radius:11px;display:flex;justify-content:center;padding-top:6px}
+.sh-d{width:3px;height:6px;background:var(--orange);border-radius:2px;animation:sd 2s ease-in-out infinite}
+@keyframes sd{0%{transform:translateY(0);opacity:1}100%{transform:translateY(10px);opacity:0}}
+
+/* ── STATS BAND ─────────────────────────────────────── */
+.stats-band{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--navy2)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:clamp(18px,3vw,36px) clamp(14px,2.5vw,28px);text-align:center;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:6px}
+.stat:last-child{border-right:none}
+.stat-n{font-size:clamp(32px,4.5vw,52px);font-weight:900;line-height:1;letter-spacing:-.04em;background:linear-gradient(135deg,var(--orange),#e8a34a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:12px;color:var(--sub-d);max-width:110px;line-height:1.4;font-weight:500}
+
+/* ── HISTOIRE ───────────────────────────────────────── */
+#histoire{padding:var(--sp) 0;background:var(--light)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,80px);align-items:center}
+.split-img{position:relative;border-radius:20px;overflow:hidden;min-height:420px}
+.split-img img{width:100%;height:100%;object-fit:cover}
+.img-badge{position:absolute;bottom:20px;left:20px;background:rgba(6,15,30,.88);backdrop-filter:blur(12px);border:1px solid rgba(239,126,4,.3);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:10px}
+.img-badge-ico{width:36px;height:36px;background:rgba(239,126,4,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.img-badge-t{font-size:12px;font-weight:700;color:var(--text-d);letter-spacing:-.01em}
+.img-badge-s{font-size:11px;color:var(--sub-d)}
+.split-text p{font-size:16px;color:var(--sub-l);line-height:1.78;margin-bottom:14px}
+.split-text p:last-of-type{margin-bottom:26px}
+
+/* ── PRODUIT ────────────────────────────────────────── */
+.prod-section{padding:var(--sp) 0}
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,80px);align-items:center}
+.prod-img-wrap{position:relative}
+.prod-img-wrap img{width:100%;border-radius:20px;object-fit:contain;max-height:580px}
+.prod-glow-o{position:absolute;inset:-20px;border-radius:28px;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(239,126,4,.1),transparent);z-index:-1;pointer-events:none}
+.prod-glow-b{position:absolute;inset:-20px;border-radius:28px;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(4,92,180,.12),transparent);z-index:-1;pointer-events:none}
+.tag-pill{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:50px;margin-bottom:18px}
+.tag-o{color:var(--orange);background:rgba(239,126,4,.1);border:1px solid rgba(239,126,4,.2)}
+.tag-b{color:var(--blue-l);background:rgba(4,92,180,.1);border:1px solid rgba(4,92,180,.25)}
+.prod-h2{font-size:clamp(34px,4.8vw,56px);font-weight:900;letter-spacing:-.03em;line-height:1.0;margin-bottom:18px}
+.prod-desc{font-size:15px;line-height:1.78;margin-bottom:28px;font-weight:400}
+.feat-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px}
+.feat-list li{display:flex;align-items:flex-start;gap:11px;font-size:14px;line-height:1.55}
+.fl-ico{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.fl-o{background:rgba(239,126,4,.14)}
+.fl-b{background:rgba(4,92,180,.14)}
+
+/* Kit cards */
+.kit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 32px}
+.kit-card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:16px 14px;text-align:center}
+.kit-card-ico{font-size:26px;margin-bottom:8px}
+.kit-card-t{font-size:13px;font-weight:800;color:var(--text-d);margin-bottom:4px}
+.kit-card-s{font-size:11px;color:var(--sub-d);line-height:1.4}
+.kit-cards-l .kit-card{background:#fff;border-color:var(--light2)}
+.kit-cards-l .kit-card-t{color:var(--text-l)}
+.kit-cards-l .kit-card-s{color:var(--sub-l)}
+
+/* Specs bar */
+.spec-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:32px}
+.spec-item{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.spec-item-l{background:rgba(4,92,180,.05);border-color:rgba(4,92,180,.15)}
+.spec-ico{flex-shrink:0;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.spec-ico-o{background:rgba(239,126,4,.12)}
+.spec-ico-b{background:rgba(4,92,180,.12)}
+.spec-n{font-size:15px;font-weight:800;color:var(--text-d);letter-spacing:-.01em}
+.spec-l{font-size:11px;color:var(--sub-d);font-weight:500;line-height:1.3}
+
+/* Partners */
+.partners-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.partner-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(4,92,180,.08);border:1px solid rgba(4,92,180,.2);border-radius:50px;font-size:11px;font-weight:700;color:var(--blue-l);letter-spacing:.04em}
+
+/* éolien gain highlight */
+.gain-box{background:linear-gradient(135deg,rgba(4,92,180,.15),rgba(4,92,180,.05));border:1px solid rgba(4,92,180,.25);border-radius:16px;padding:20px 22px;margin-bottom:28px;display:flex;align-items:center;gap:16px}
+.gain-num{font-size:42px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,var(--blue-l),#5ab3e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;flex-shrink:0}
+.gain-txt{font-size:14px;color:var(--sub-d);line-height:1.55}
+.gain-txt strong{color:var(--text-d);display:block;font-size:15px;margin-bottom:3px}
+
+/* ── GIF / ANIMATION ────────────────────────────────── */
+#animation{padding:var(--sp) 0;background:var(--navy2);text-align:center}
+.gif-wrap{position:relative;display:inline-block;max-width:700px;margin:0 auto}
+.gif-wrap img{border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.5);width:100%}
+.gif-frame{position:absolute;inset:0;border-radius:20px;border:1px solid rgba(239,126,4,.2);pointer-events:none}
+
+/* ── APP ─────────────────────────────────────────────── */
+#appli{padding:var(--sp) 0;background:var(--light)}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,80px);align-items:center}
+.app-screens{display:flex;flex-direction:column;gap:14px}
+.app-screen{border-radius:14px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.1);border:1px solid var(--light2)}
+.app-screen img{width:100%;display:block}
+.app-feats{display:flex;flex-direction:column;gap:10px;margin:20px 0 28px}
+.app-feat{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub-l)}
+.app-feat strong{color:var(--text-l)}
+.af-ico{width:28px;height:28px;border-radius:7px;background:rgba(239,126,4,.1);border:1px solid rgba(239,126,4,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── COMMENT ────────────────────────────────────────── */
+#comment{padding:var(--sp) 0;background:var(--light)}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{background:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 4px 24px rgba(0,0,0,.06);border:1px solid var(--light2)}
+.step-n{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-d));display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#fff;margin-bottom:18px;box-shadow:0 4px 18px rgba(239,126,4,.28)}
+.step-t{font-size:15px;font-weight:800;color:var(--text-l);margin-bottom:8px;letter-spacing:-.01em}
+.step-d{font-size:13px;color:var(--sub-l);line-height:1.65}
+
+/* ── DESJOYEAUX ─────────────────────────────────────── */
+#mdesjoyeaux{padding:var(--sp) 0;background:var(--navy3)}
+.mdes-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,80px);align-items:center}
+.mdes-img-wrap{position:relative;border-radius:24px;overflow:hidden;min-height:460px}
+.mdes-img-wrap img{width:100%;height:100%;object-fit:cover;object-position:top center;filter:brightness(.88) saturate(1.1)}
+.mdes-img-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,var(--navy3))}
+.mdes-content{display:flex;flex-direction:column;justify-content:center}
+.mdes-quote{font-size:clamp(18px,2.8vw,26px);font-weight:600;line-height:1.45;letter-spacing:-.02em;color:var(--text-d);margin-bottom:26px;position:relative;padding-left:4px}
+.mdes-quote::before{content:'"';font-size:90px;font-weight:900;color:var(--orange);opacity:.2;position:absolute;top:-16px;left:-8px;line-height:1}
+.mdes-name{font-size:17px;font-weight:800;color:var(--orange);letter-spacing:.02em;margin-bottom:4px}
+.mdes-role{font-size:13px;color:var(--sub-d);font-weight:500;margin-bottom:32px}
+.mdes-stats{display:flex;gap:24px;flex-wrap:wrap}
+.mdes-stat{display:flex;flex-direction:column;gap:3px}
+.mdes-stat-n{font-size:28px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,var(--orange),#e8a34a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.mdes-stat-l{font-size:11px;color:var(--sub-d);font-weight:500;max-width:90px;line-height:1.35}
+
+/* ── ATOUTS ──────────────────────────────────────────── */
+#atouts{padding:var(--sp) 0;background:var(--light)}
+.atouts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.atout{background:#fff;border-radius:20px;padding:26px 22px;box-shadow:0 4px 20px rgba(0,0,0,.05);border:1px solid var(--light2);transition:all .28s cubic-bezier(.16,1,.3,1)}
+.atout:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.1);border-color:rgba(239,126,4,.2)}
+.atout-ico{width:44px;height:44px;border-radius:12px;background:rgba(239,126,4,.08);border:1px solid rgba(239,126,4,.15);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.atout-t{font-size:15px;font-weight:800;color:var(--text-l);margin-bottom:8px;letter-spacing:-.01em}
+.atout-d{font-size:13px;color:var(--sub-l);line-height:1.7}
+
+/* ── FAQ ─────────────────────────────────────────────── */
+#faq{padding:var(--sp) 0;background:var(--navy)}
+.faq-w{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:3px}
+.faq-item{border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .3s}
+.faq-item.open{border-color:rgba(239,126,4,.3)}
+.faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;background:none;border:none;cursor:pointer;text-align:left;transition:background .2s}
+.faq-q:hover{background:rgba(255,255,255,.03)}
+.faq-qt{font-size:14px;font-weight:700;color:var(--text-d);line-height:1.4}
+.faq-ico{width:24px;height:24px;border-radius:50%;flex-shrink:0;background:rgba(239,126,4,.09);border:1px solid rgba(239,126,4,.15);display:flex;align-items:center;justify-content:center;transition:transform .3s,background .3s}
+.faq-item.open .faq-ico{transform:rotate(45deg);background:rgba(239,126,4,.22)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .38s ease}
+.faq-ai{padding:0 22px 16px;font-size:14px;color:var(--sub-d);line-height:1.72}
+
+/* ── PRESSE ──────────────────────────────────────────── */
+#presse{padding:var(--sp) 0;background:var(--navy2)}
+.press-mosaic{display:flex;justify-content:center;align-items:center;margin-bottom:56px;overflow:hidden}
+.press-mosaic img{max-height:60px;filter:brightness(0) invert(.45);opacity:.55;transition:all .3s;max-width:560px;width:100%}
+.press-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.press-card{padding:22px 24px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px;transition:all .28s cubic-bezier(.16,1,.3,1)}
+.press-card:hover{border-color:rgba(239,126,4,.25);background:rgba(255,255,255,.05);transform:translateY(-4px);box-shadow:0 14px 44px rgba(0,0,0,.3)}
+.press-date{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.press-src{font-size:11px;font-weight:800;color:var(--orange);letter-spacing:.08em;text-transform:uppercase;margin-bottom:11px}
+.press-hl{font-size:14px;font-weight:600;color:var(--text-d);line-height:1.45}
+
+/* ── CTA ─────────────────────────────────────────────── */
+#cta{position:relative;padding:var(--sp) 0;overflow:hidden;background:var(--navy3)}
+.cta-bg-img{position:absolute;inset:0;z-index:0}
+.cta-bg-img img{width:100%;height:100%;object-fit:cover;opacity:.13;filter:blur(2px) saturate(1.2)}
+.cta-bg-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,var(--navy3) 0%,rgba(16,32,56,.5) 40%,rgba(16,32,56,.5) 60%,var(--navy3) 100%)}
+.cta-box{position:relative;z-index:1;max-width:680px;margin:0 auto;text-align:center;padding:clamp(48px,7vw,80px) clamp(24px,5vw,68px);background:rgba(6,15,30,.7);border:1px solid rgba(239,126,4,.2);border-radius:28px;backdrop-filter:blur(12px)}
+.cta-t{font-size:clamp(28px,3.8vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--text-d);margin-bottom:14px}
+.cta-s{font-size:16px;color:var(--sub-d);margin-bottom:30px;line-height:1.72}
+
+/* ── FOOTER ──────────────────────────────────────────── */
+footer{background:var(--navy);border-top:1px solid var(--border);padding:clamp(44px,5vw,68px) 0 clamp(24px,3vw,36px)}
+.ft-top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:36px;border-bottom:1px solid var(--border);margin-bottom:24px;gap:32px}
+.ft-brand{max-width:260px}
+.ft-logo{height:32px;width:auto;max-width:160px;object-fit:contain;margin-bottom:14px;display:block}
+.ft-brand p{font-size:13px;color:var(--muted);line-height:1.7}
+.ft-links{display:flex;gap:48px;flex-shrink:0}
+.ft-col h5{font-size:11px;font-weight:800;color:var(--text-d);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ft-col ul a{font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s}
+.ft-col ul a:hover{color:var(--sub-d)}
+.ft-bot{display:flex;justify-content:space-between;align-items:center}
+.ft-copy{font-size:12px;color:var(--muted)}
+.socials{display:flex;gap:10px}
+.soc{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--muted);transition:all .22s}
+.soc:hover{border-color:rgba(239,126,4,.35);color:var(--orange);background:rgba(239,126,4,.07)}
+
+/* ── DIVIDERS ────────────────────────────────────────── */
+.section-divider{height:1px;background:linear-gradient(to right,transparent,var(--border),transparent)}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:1024px){
+  .split,.prod-grid,.app-grid,.mdes-grid{grid-template-columns:1fr}
+  .split-img,.prod-img{min-height:280px}
+  .mdes-img-wrap{min-height:300px}.mdes-img-wrap::after{background:linear-gradient(to bottom,transparent 55%,var(--navy3))}
+  .steps-grid{grid-template-columns:repeat(2,1fr)}
+  .press-grid{grid-template-columns:repeat(2,1fr)}
+  .atouts-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  :root{--nav-h:58px}
+  .nav-links,.nav-r{display:none}.burger{display:flex}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stat{border-right:none;border-top:1px solid var(--border)}
+  .stat:first-child,.stat:nth-child(2){border-top:none}
+  .stat:nth-child(odd){border-right:1px solid var(--border)}
+  .atouts-grid,.steps-grid{grid-template-columns:1fr}
+  .press-grid{grid-template-columns:1fr}
+  .kit-cards{grid-template-columns:1fr 1fr}
+  .spec-bar{grid-template-columns:1fr}
+  .hero-btns{flex-direction:column;align-items:center}
+  .hero-btns .btn-o,.hero-btns .btn-ghost-d{width:100%;max-width:300px;justify-content:center}
+  .mdes-stats{gap:16px}
+  .split-text,.prod-text{padding:0}
+  .ft-top{flex-direction:column;gap:24px}.ft-bot{flex-direction:column;gap:12px;text-align:center}
+  .ft-links{gap:16px;flex-wrap:wrap}
+  .ft-col{min-width:120px}
+  .partners-row{gap:6px}
+  .cta-box{padding:32px 20px}
+  .btns{flex-direction:column;align-items:flex-start}
+  .btns.center{align-items:center}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .stat{border-right:none!important;border-top:1px solid var(--border)}
+  .stat:first-child{border-top:none}
+  .kit-cards{grid-template-columns:1fr}
+  .press-grid{grid-template-columns:1fr}
+  .steps-grid{grid-template-columns:1fr}
+  .atouts-grid{grid-template-columns:1fr}
+  .ft-links{flex-direction:column;gap:24px}
+  .mdes-stats{flex-direction:column;gap:12px}
+  .split-img,.prod-img,.mdes-img-wrap{min-height:220px}
+  .hero-h1{font-size:clamp(42px,14vw,72px)}
+  .cta-box{border-radius:16px;padding:28px 16px}
+  .wrap{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-in">
+    <a href="#" class="logo"><img src="logo.webp" alt="TrimControl Solutions" class="site-logo" id="nav-logo-img" data-img="site.logo"></a>
+    <ul class="nav-links">
+      <li><a href="#voile"><span class="nav-dot"></span>ePenon® Voile</a></li>
+      <li><a href="#eolienne"><span class="nav-dot"></span>ePenon® Éolien</a></li>
+      <li><a href="#comment">Fonctionnement</a></li>
+      <li><a href="#presse">Presse</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-r">
+      <a href="#cta" class="btn-nav">Nous contacter</a>
+    </div>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mob" id="mob">
+  <button class="mob-x" id="mob-x">✕</button>
+  <a href="#voile" class="ml">ePenon® Voile</a>
+  <a href="#eolienne" class="ml">ePenon® Éolien</a>
+  <a href="#comment" class="ml">Fonctionnement</a>
+  <a href="#presse" class="ml">Presse</a>
+  <a href="#faq" class="ml">FAQ</a>
+  <a href="#cta" class="btn-o" style="margin-top:12px">Nous contacter →</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="cv"></canvas>
+  <div class="hero-video-bg" id="hero-video-bg"></div>
+  <div class="hero-img-bg" id="hero-img-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-in">
+    <div class="badge r"><div class="bdot"></div><span data-key="hero.badge">Testé &amp; validé — Vendée Globe</span></div>
+    <h1 class="hero-h1 r d1">
+      <span class="l1" data-key="hero.title1">Le Penon</span>
+      <span class="l2" data-key="hero.title2">du Futur</span>
+    </h1>
+    <p class="hero-sub r d2" data-key="hero.subtitle">Le penon de voile qui devient électronique. Développé par Michel DESJOYEAUX, l'<strong style="color:var(--orange)">ePenon®</strong> surveille vos voiles en temps réel, de jour comme de nuit.</p>
+    <div class="hero-btns r d3">
+      <a href="#voile" class="btn-o">
+        <span data-key="hero.btn1">Voile &amp; Course</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#eolienne" class="btn-o btn-b">
+        <span data-key="hero.btn2">Éolien &amp; Industrie</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="sh-hint"><div class="sh-m"><div class="sh-d"></div></div></div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band" id="statistiques">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat r"><div class="stat-n" data-count="36" data-suffix="" data-key="stat.0.num">0</div><div class="stat-l" data-key="stat.0.label">ePenons® par récepteur</div></div>
+      <div class="stat r d1"><div class="stat-n" data-count="800" data-suffix="j" data-key="stat.1.num">0</div><div class="stat-l" data-key="stat.1.label">Jours d'autonomie mode éco</div></div>
+      <div class="stat r d2"><div class="stat-n" data-count="15" data-suffix=" ans" data-key="stat.2.num">0</div><div class="stat-l" data-key="stat.2.label">De R&amp;D par Mer Agitée</div></div>
+      <div class="stat r d3"><div class="stat-n" style="font-size:clamp(14px,2.5vw,24px);letter-spacing:-.01em" data-text="Vendée Globe" data-key="stat.3.num">—</div><div class="stat-l" data-key="stat.3.label">Testé en course</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTOIRE -->
+<section id="histoire">
+  <div class="wrap">
+    <div class="split">
+      <div class="split-text r">
+        <span class="eyebrow" data-key="histoire.eyebrow">Notre Histoire</span>
+        <h2 class="sec-t-l" data-key="histoire.title">Une Technologie<br>Née de la Course<br>au Large</h2>
+        <p data-key="histoire.text1">Développés et améliorés depuis plus de <strong>15 ans</strong> par <strong>Mer Agitée</strong>, les ePenons® transforment le penon de laine — traditionnel et visuel — en un capteur intelligent et électronique.</p>
+        <p data-key="histoire.text2">Ce système a été développé, testé et éprouvé par <strong>Michel DESJOYEAUX</strong>, dit « le Professeur », sur plusieurs Vendée Globe. Il a démontré son efficacité dans les conditions les plus extrêmes.</p>
+        <p data-key="histoire.text3">Aujourd'hui, cette technologie s'étend au-delà de la voile : les mêmes ePenons® sont déployés sur des pales d'éoliennes pour optimiser leur production électrique, en partenariat avec <strong>EDF Renouvelables</strong> et cofinancé par l'<strong>ADEME</strong>.</p>
+        <div class="btns r d2">
+          <a href="#voile" class="btn-o">Découvrir l'ePenon® →</a>
+          <a href="#faq" class="btn-ghost-l">En savoir plus</a>
+        </div>
+      </div>
+      <div class="split-img r d2">
+        <img data-img="histoire.image" src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/04/RD-ET-HISTORIQUE-TRIMCONTROL-1.jpg?w=1200&ssl=1" alt="R&D TrimControl" loading="lazy">
+        <div class="img-badge">
+          <div class="img-badge-ico"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1.5L11.4 6.4L16.5 7.2L12.75 10.8L13.65 16L9 13.5L4.35 16L5.25 10.8L1.5 7.2L6.6 6.4L9 1.5Z" stroke="#ef7e04" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <div><div class="img-badge-t" data-key="histoire.badgeTitle">Vendée Globe</div><div class="img-badge-s" data-key="histoire.badgeSub">Testé &amp; validé en course</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════ SECTION VOILE ═══════════════════ -->
+<section id="voile" class="prod-section" style="background:var(--navy)">
+  <div class="wrap">
+    <!-- Header centré -->
+    <div class="sec-head">
+      <span class="tag-pill tag-o r">ePenon® Voile</span>
+      <h2 class="sec-t-d r d1" data-key="voile.title">Analysez vos voiles<br>de jour comme de nuit</h2>
+      <p class="sec-s-d r d2" data-key="voile.desc">L'ePenon® monitore en temps réel l'état de l'écoulement de l'air sur vos voiles. Visible depuis le cockpit, de nuit comme par mauvais temps — sans jamais monter sur le pont.</p>
+    </div>
+
+    <!-- Split: image + features -->
+    <div class="prod-grid" style="margin-bottom:clamp(44px,6vw,76px)">
+      <div class="prod-img-wrap r">
+        <div class="prod-glow-o"></div>
+        <img data-img="voile.image" src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/04/Penon-avec-differents-point-de-vue-2.png?w=1200&ssl=1" alt="ePenon® voile" loading="lazy">
+      </div>
+      <div class="r d1">
+        <h3 style="font-size:clamp(20px,2.5vw,28px);font-weight:900;letter-spacing:-.02em;color:var(--text-d);margin-bottom:20px" data-key="voile.feat.title">Ce que vous gagnez</h3>
+        <ul class="feat-list">
+          <li>
+            <div class="fl-ico fl-o"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#ef7e04" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Visibilité totale de nuit</strong> — affichage en temps réel sur PC, tablette et smartphone depuis le cockpit</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-o"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#ef7e04" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">36 ePenons® par récepteur</strong> — surveillez l'intégralité du gréement sur un seul écran</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-o"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#ef7e04" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Voiles enroulées</strong> — design spécialement étudié pour les voiles à enroulement, résine souple</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-o"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#ef7e04" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Connexion NKE HR</strong> — mode ePenon® intégré au processeur HR : pilotage automatique optimisé</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-o"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#ef7e04" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Sécurité en mer</strong> — fini de s'aventurer sur le pont la nuit ou par mauvais temps</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-o"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#ef7e04" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Compatible GV, trinquette, foc</strong> — à partir de 7-8 nœuds d'AWS, optimum à 20 nœuds</span>
+          </li>
+        </ul>
+        <div class="btns">
+          <a href="#comment" class="btn-o">Voir le fonctionnement →</a>
+          <a href="#faq" class="btn-ghost-d">FAQ</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kit + Specs cards -->
+    <div style="max-width:900px;margin:0 auto">
+      <h3 class="r" style="font-size:15px;font-weight:800;color:var(--sub-d);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px">Ce qui est inclus dans le kit</h3>
+      <div class="kit-cards r d1">
+        <div class="kit-card">
+          <div class="kit-card-ico">📡</div>
+          <div class="kit-card-t" data-key="voile.kit1.t">2 ePenons®</div>
+          <div class="kit-card-s" data-key="voile.kit1.s">Capteurs électroniques à coller ou coudre sur la voile</div>
+        </div>
+        <div class="kit-card">
+          <div class="kit-card-ico">🔌</div>
+          <div class="kit-card-t" data-key="voile.kit2.t">1 Récepteur</div>
+          <div class="kit-card-s" data-key="voile.kit2.s">Boîtier cockpit collectant jusqu'à 36 ePenons® simultanément</div>
+        </div>
+        <div class="kit-card">
+          <div class="kit-card-ico">💻</div>
+          <div class="kit-card-t" data-key="voile.kit3.t">Application Windows</div>
+          <div class="kit-card-s" data-key="voile.kit3.s">Logiciel inclus avec logs automatiques et interface intuitive</div>
+        </div>
+      </div>
+      <div class="spec-bar r d2">
+        <div class="spec-item">
+          <div class="spec-ico spec-ico-o"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#ef7e04" stroke-width="1.5"/><path d="M9 5.5V9L11.5 11" stroke="#ef7e04" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div><div class="spec-n">800 jours</div><div class="spec-l">Autonomie en mode éco sans lumière</div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-ico spec-ico-o"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M9 2L11.2 6.8L16.5 7.6L12.75 11.2L13.7 16.5L9 14.1L4.3 16.5L5.25 11.2L1.5 7.6L6.8 6.8L9 2Z" stroke="#ef7e04" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+          <div><div class="spec-n">Vendée Globe</div><div class="spec-l">Éprouvé en course au large solitaire</div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-ico spec-ico-o"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="10" rx="2" stroke="#ef7e04" stroke-width="1.5"/><path d="M6 16H12M9 13V16" stroke="#ef7e04" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div><div class="spec-n">À partir de 10 m</div><div class="spec-l">Plus utile encore sur les grands bateaux</div></div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-ico spec-ico-o"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M9 2L14 5V13L9 16L4 13V5L9 2Z" stroke="#ef7e04" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <div><div class="spec-n">Protocole propriétaire</div><div class="spec-l">Fréquence WiFi, protocole exclusif TrimControl</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GIF -->
+<section id="animation" style="padding:var(--sp) 0;background:var(--navy2);text-align:center">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow r" data-key="animation.eyebrow">En Action</span>
+      <h2 class="sec-t-d r d1" data-key="animation.title">L'ePenon® en Temps Réel</h2>
+      <p class="sec-s-d r d2" data-key="animation.desc">Visualisez l'écoulement de l'air sur votre voile — laminaire ou turbulent — en temps réel sur votre écran.</p>
+    </div>
+    <div class="gif-wrap r d2">
+      <img data-img="animation.gif" src="https://trimcontrol.solutions/wp-content/uploads/2024/07/LT-sans-logo.gif" alt="Animation ePenon® laminaire / turbulent" loading="lazy">
+      <div class="gif-frame"></div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+<section id="appli">
+  <div class="wrap">
+    <div class="app-grid">
+      <div class="r">
+        <span class="eyebrow" data-key="appli.eyebrow">Application Windows</span>
+        <h2 class="sec-t-l" data-key="appli.title">Votre Tableau de<br>Bord de Voile</h2>
+        <p style="font-size:16px;color:var(--sub-l);line-height:1.78;margin-bottom:14px" data-key="appli.text1">Notre application Windows est incluse dans le kit. Elle affiche en temps réel les données de tous vos ePenons® sur un seul écran — intuitive et pensée pour la navigation offshore.</p>
+        <p style="font-size:16px;color:var(--sub-l);line-height:1.78;margin-bottom:20px" data-key="appli.text2">Accessible aussi sur tablette et smartphone depuis le cockpit. Plus jamais besoin de s'aventurer sur le pont la nuit !</p>
+        <div class="app-feats">
+          <div class="app-feat"><div class="af-ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6L4.5 8.5L9.5 3.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span><strong>Analyse permanente</strong> du réglage de toutes vos voiles</span></div>
+          <div class="app-feat"><div class="af-ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6L4.5 8.5L9.5 3.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span><strong>Logs automatiques</strong> — toutes les données enregistrées pour analyse a posteriori</span></div>
+          <div class="app-feat"><div class="af-ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6L4.5 8.5L9.5 3.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span><strong>Wake up on start</strong> — réveil automatique de tous les ePenons® au lancement</span></div>
+          <div class="app-feat"><div class="af-ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6L4.5 8.5L9.5 3.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span><strong>Boîtier Passerelle</strong> — sorties Ethernet et NMEA/RS232 disponibles en option</span></div>
+        </div>
+        <a href="#cta" class="btn-o">Nous contacter →</a>
+      </div>
+      <div class="app-screens r d2">
+        <div class="app-screen"><img data-img="appli.screen1" src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/04/Capture-decran-2024-07-04-a-14.54.20.png?w=1222&ssl=1" alt="Interface TrimControl" loading="lazy"></div>
+        <div class="app-screen"><img data-img="appli.screen2" src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/04/Capture-decran-2024-07-04-a-16.26.20.png?w=1288&ssl=1" alt="Application TrimControl" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════ SECTION ÉOLIEN ═══════════════════ -->
+<section id="eolienne" class="prod-section" style="background:var(--navy)">
+  <div class="wrap">
+    <!-- Header centré -->
+    <div class="sec-head">
+      <span class="tag-pill tag-b r">ePenon® Éolien</span>
+      <h2 class="sec-t-d r d1" data-key="eolienne.title">+3 à 5% de production<br>électrique sur vos éoliennes</h2>
+      <p class="sec-s-d r d2" data-key="eolienne.desc">En positionnant des ePenons® sur les pales d'éoliennes, on obtient des informations précises et en temps réel sur l'écoulement de l'air. Une technologie validée avec EDF Renouvelables sur une éolienne de 3 MW, cofinancée par l'ADEME.</p>
+    </div>
+
+    <!-- Gain highlight box (pleine largeur) -->
+    <div class="r" style="margin-bottom:clamp(44px,6vw,72px)">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div style="background:rgba(4,92,180,.08);border:1px solid rgba(4,92,180,.2);border-radius:16px;padding:24px 20px;text-align:center">
+          <div style="font-size:36px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,var(--blue-l),#5ab3e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px" data-key="eolienne.stat1n">+3 à 5%</div>
+          <div style="font-size:12px;color:var(--sub-d);font-weight:600;line-height:1.4" data-key="eolienne.stat1l">Gain de production électrique</div>
+        </div>
+        <div style="background:rgba(4,92,180,.08);border:1px solid rgba(4,92,180,.2);border-radius:16px;padding:24px 20px;text-align:center">
+          <div style="font-size:36px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,var(--blue-l),#5ab3e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px" data-key="eolienne.stat2n">4 cm²</div>
+          <div style="font-size:12px;color:var(--sub-d);font-weight:600;line-height:1.4" data-key="eolienne.stat2l">Taille du capteur (65 g)</div>
+        </div>
+        <div style="background:rgba(4,92,180,.08);border:1px solid rgba(4,92,180,.2);border-radius:16px;padding:24px 20px;text-align:center">
+          <div style="font-size:36px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,var(--blue-l),#5ab3e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px" data-key="eolienne.stat3n">433 GW</div>
+          <div style="font-size:12px;color:var(--sub-d);font-weight:600;line-height:1.4" data-key="eolienne.stat3l">Capacité éolienne mondiale installée</div>
+        </div>
+        <div style="background:rgba(4,92,180,.08);border:1px solid rgba(4,92,180,.2);border-radius:16px;padding:24px 20px;text-align:center">
+          <div style="font-size:36px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,var(--blue-l),#5ab3e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px" data-key="eolienne.stat4n">360°</div>
+          <div style="font-size:12px;color:var(--sub-d);font-weight:600;line-height:1.4" data-key="eolienne.stat4l">Interprétation des mouvements</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Split: text + image -->
+    <div class="prod-grid" style="margin-bottom:clamp(44px,6vw,72px)">
+      <div class="r">
+        <h3 style="font-size:clamp(20px,2.5vw,28px);font-weight:900;letter-spacing:-.02em;color:var(--text-d);margin-bottom:20px" data-key="eolienne.feat.title">Applications &amp; Avantages</h3>
+        <ul class="feat-list">
+          <li>
+            <div class="fl-ico fl-b"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#1c86c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Diagnostic aérodynamique</strong> — analyse en temps réel de l'écoulement sur les surfaces de pales</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-b"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#1c86c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Optimisation de l'angle d'incidence</strong> — corrections en temps réel pour maximiser la portance</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-b"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#1c86c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Détection de défauts</strong> — identification de défauts de fabrication sur les pales en fonctionnement</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-b"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#1c86c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Compatible toutes éoliennes</strong> — retrofit sur installations existantes offshore et terrestres</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-b"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#1c86c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Données supérieures</strong> — bien plus précis qu'un simple anémomètre de mât</span>
+          </li>
+          <li>
+            <div class="fl-ico fl-b"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7.5L8 2.5" stroke="#1c86c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span style="color:var(--sub-d)"><strong style="color:var(--text-d)">Cofinancé ADEME</strong> — Programme Investissements d'Avenir, validé scientifiquement</span>
+          </li>
+        </ul>
+        <div class="partners-row">
+          <div class="partner-chip">EDF Renouvelables</div>
+          <div class="partner-chip">LHEEA Lab</div>
+          <div class="partner-chip">CSTB Nantes</div>
+          <div class="partner-chip">ADEME</div>
+        </div>
+        <div class="btns" style="margin-top:28px">
+          <a href="#cta" class="btn-o btn-b">Nous contacter →</a>
+          <a href="#faq" class="btn-ghost-d">FAQ technique</a>
+        </div>
+      </div>
+      <div class="prod-img-wrap r d2">
+        <div class="prod-glow-b"></div>
+        <img data-img="eolienne.image" src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/05/Pale-avec-Penon.jpg?w=1200&ssl=1" alt="Pale éolienne ePenon®" loading="lazy" style="border-radius:20px">
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- FONCTIONNEMENT -->
+<section id="comment">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow r" data-key="comment.eyebrow">Mise en Route</span>
+      <h2 class="sec-t-l r d1" data-key="comment.title">Opérationnel<br>en 4 Étapes</h2>
+      <p class="sec-s-l r d2" data-key="comment.desc">Du déballage à l'analyse en temps réel — la mise en place est simple et rapide.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step r"><div class="step-n">1</div><h3 class="step-t" data-key="step.1.title">Déballage du Kit</h3><p class="step-d" data-key="step.1.desc">Le kit contient 2 ePenons®, 1 récepteur et notre application Windows. Installez le logiciel sur votre système de navigation.</p></div>
+      <div class="step r d1"><div class="step-n">2</div><h3 class="step-t" data-key="step.2.title">Fixation sur la Voile</h3><p class="step-d" data-key="step.2.desc">Collez ou cousez les ePenons® à 30 % et 75 % du guindant, à 10 % du guindant en longitudinal. Un de chaque côté : tribord et bâbord.</p></div>
+      <div class="step r d2"><div class="step-n">3</div><h3 class="step-t" data-key="step.3.title">Récepteur au Cockpit</h3><p class="step-d" data-key="step.3.desc">Placez le récepteur à votre poste de navigation. Il collecte en temps réel les données de 36 ePenons® simultanément.</p></div>
+      <div class="step r d3"><div class="step-n">4</div><h3 class="step-t" data-key="step.4.title">Analysez &amp; Gagnez</h3><p class="step-d" data-key="step.4.desc">Le réglage s'affiche en temps réel sur votre écran — de nuit comme par mauvais temps, sans jamais monter sur le pont.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DESJOYEAUX -->
+<section id="mdesjoyeaux" style="padding:var(--sp) 0;background:var(--navy3)">
+  <div class="wrap">
+    <div class="mdes-grid">
+      <div class="mdes-img-wrap r">
+        <img data-img="mdes.image" src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/04/MDESJOYEAUX.webp?w=1200&ssl=1" alt="Michel DESJOYEAUX" loading="lazy">
+      </div>
+      <div class="mdes-content r d2">
+        <span class="eyebrow" style="margin-bottom:18px" data-key="mdes.eyebrow">Le Créateur</span>
+        <div class="mdes-quote" data-key="mdes.quote">Un système qui permet d'accéder aux informations de réglage des voiles, de jour comme de nuit, dans toutes les conditions météo.</div>
+        <div class="mdes-name" data-key="mdes.name">Michel DESJOYEAUX</div>
+        <div class="mdes-role" data-key="mdes.role">Navigateur — Mer Agitée — « Le Professeur »</div>
+        <div class="mdes-stats">
+          <div class="mdes-stat"><div class="mdes-stat-n" data-key="mdes.stat1n">15+</div><div class="mdes-stat-l" data-key="mdes.stat1l">Années de R&amp;D</div></div>
+          <div class="mdes-stat"><div class="mdes-stat-n" data-key="mdes.stat2n">2×</div><div class="mdes-stat-l" data-key="mdes.stat2l">Vainqueur Vendée Globe</div></div>
+          <div class="mdes-stat"><div class="mdes-stat-n" data-key="mdes.stat3n">433 GW</div><div class="mdes-stat-l" data-key="mdes.stat3l">Capacité éolienne mondiale</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATOUTS -->
+<section id="atouts">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow r" data-key="atouts.eyebrow">Pourquoi l'ePenon®</span>
+      <h2 class="sec-t-l r d1" data-key="atouts.title">Conçu pour la<br>Haute Performance</h2>
+      <p class="sec-s-l r d2" data-key="atouts.desc">Chaque aspect de l'ePenon® pensé pour un avantage décisif — en mer comme sur terre.</p>
+    </div>
+    <div class="atouts-grid">
+      <div class="atout r"><div class="atout-ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none"><path d="M11 2L13.8 8L20.5 8.9L15.8 13.4L17 20.1L11 16.9L5 20.1L6.2 13.4L1.5 8.9L8.2 8L11 2Z" stroke="#ef7e04" stroke-width="1.5" stroke-linejoin="round"/></svg></div><h3 class="atout-t" data-key="atout.1.title">Éprouvé en Course</h3><p class="atout-d" data-key="atout.1.desc">Testé et validé par Michel DESJOYEAUX sur plusieurs Vendée Globe — la course en solitaire la plus exigeante du monde.</p></div>
+      <div class="atout r d1"><div class="atout-ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#ef7e04" stroke-width="1.5"/><path d="M11 6.5V11L14 13.5" stroke="#ef7e04" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 class="atout-t" data-key="atout.2.title">Jusqu'à 800 Jours</h3><p class="atout-d" data-key="atout.2.desc">De 100 jours à 8 Hz jusqu'à 800 jours en mode éco. Partez en offshore sans contrainte de batterie.</p></div>
+      <div class="atout r d2"><div class="atout-ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none"><path d="M5 11L9 15L17 7" stroke="#ef7e04" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 class="atout-t" data-key="atout.3.title">Installation Rapide</h3><p class="atout-d" data-key="atout.3.desc">À coller ou coudre sur la voile. Quelques minutes d'installation physique, une heure de configuration complète.</p></div>
+      <div class="atout r"><div class="atout-ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none"><rect x="2" y="3" width="18" height="13" rx="2" stroke="#ef7e04" stroke-width="1.5"/><path d="M7 20H15M11 16V20" stroke="#ef7e04" stroke-width="1.5" stroke-linecap="round"/></svg></div><h3 class="atout-t" data-key="atout.4.title">Application Dédiée</h3><p class="atout-d" data-key="atout.4.desc">Logiciel Windows inclus, accessible tablette et smartphone. Analyse permanente depuis le cockpit.</p></div>
+      <div class="atout r d1"><div class="atout-ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none"><path d="M11 2L20 6.5V15.5L11 20L2 15.5V6.5L11 2Z" stroke="#ef7e04" stroke-width="1.5" stroke-linejoin="round"/></svg></div><h3 class="atout-t" data-key="atout.5.title">36 Unités / Récepteur</h3><p class="atout-d" data-key="atout.5.desc">Surveillez l'intégralité du gréement avec un seul récepteur, sur tous types de bateaux à partir de 10 m.</p></div>
+      <div class="atout r d2"><div class="atout-ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="4" stroke="#ef7e04" stroke-width="1.5"/><path d="M11 3V5M11 17V19M3 11H5M17 11H19" stroke="#ef7e04" stroke-width="1.5" stroke-linecap="round"/></svg></div><h3 class="atout-t" data-key="atout.6.title">Pilote Auto NKE</h3><p class="atout-d" data-key="atout.6.desc">Mode ePenon® intégré avec le processeur HR de NKE. Navigation autonome parfaitement optimisée.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow r" data-key="faq.eyebrow">FAQ</span>
+      <h2 class="sec-t-d r d1" data-key="faq.title">Questions Fréquentes</h2>
+      <p class="sec-s-d r d2" data-key="faq.desc">Tout ce que vous devez savoir sur l'ePenon® et le système TrimControl™.</p>
+    </div>
+    <div class="faq-w">
+      <div class="faq-item"><button class="faq-q"><span class="faq-qt" data-key="faq.1.q">Que comprend le kit TrimControl™ ?</span><div class="faq-ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5V9.5M1.5 5.5H9.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round"/></svg></div></button><div class="faq-a"><div class="faq-ai" data-key="faq.1.a">Le kit de base TrimControl™ inclut 2 ePenons®, 1 récepteur et notre application Windows pour l'analyse permanente du réglage de vos voiles.</div></div></div>
+      <div class="faq-item"><button class="faq-q"><span class="faq-qt" data-key="faq.2.q">Peut-on ajouter des ePenons® supplémentaires ?</span><div class="faq-ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5V9.5M1.5 5.5H9.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round"/></svg></div></button><div class="faq-a"><div class="faq-ai" data-key="faq.2.a">Oui. Jusqu'à 36 ePenons® peuvent être affichés sur le même récepteur et le même logiciel. Idéal pour les grands bateaux ou pour surveiller plusieurs voiles simultanément.</div></div></div>
+      <div class="faq-item"><button class="faq-q"><span class="faq-qt" data-key="faq.3.q">Quelle est l'autonomie des ePenons® ?</span><div class="faq-ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5V9.5M1.5 5.5H9.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round"/></svg></div></button><div class="faq-a"><div class="faq-ai" data-key="faq.3.a">100 jours à 8 Hz (sans lumière), 200 jours à 4 Hz, 400 jours à 2 Hz. En mode éco sans lumière : jusqu'à 800 jours. Recharge solaire uniquement — laisser en mode éco après utilisation.</div></div></div>
+      <div class="faq-item"><button class="faq-q"><span class="faq-qt" data-key="faq.4.q">Pour quelles voiles sont-ils adaptés ?</span><div class="faq-ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5V9.5M1.5 5.5H9.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round"/></svg></div></button><div class="faq-a"><div class="faq-ai" data-key="faq.4.a">Grand-voile, trinquette, foc. Conçus spécifiquement pour les voiles enroulées. Spi non recommandé. Efficacité optimale à partir de 7–8 nœuds d'AWS, avec optimum à 20 nœuds.</div></div></div>
+      <div class="faq-item"><button class="faq-q"><span class="faq-qt" data-key="faq.5.q">Connexion au pilote automatique ?</span><div class="faq-ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5V9.5M1.5 5.5H9.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round"/></svg></div></button><div class="faq-a"><div class="faq-ai" data-key="faq.5.a">Oui. Le mode « ePenon® » est opérationnel avec le processeur HR de NKE. Le pilote s'ajuste automatiquement selon les données de flux en temps réel.</div></div></div>
+      <div class="faq-item"><button class="faq-q"><span class="faq-qt" data-key="faq.6.q">Comment placer les ePenons® sur la voile ?</span><div class="faq-ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5V9.5M1.5 5.5H9.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round"/></svg></div></button><div class="faq-a"><div class="faq-ai" data-key="faq.6.a">Pour une paire : 30 % du guindant, 10 % en longitudinal. Pour deux paires : 30 % et 75 % du guindant. Un ePenon® de chaque côté — tribord et bâbord. Aucun ePenon® ne doit être dans l'axe de l'antenne.</div></div></div>
+      <div class="faq-item"><button class="faq-q"><span class="faq-qt" data-key="faq.7.q">À partir de quelle taille de bateau ?</span><div class="faq-ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5V9.5M1.5 5.5H9.5" stroke="#ef7e04" stroke-width="1.6" stroke-linecap="round"/></svg></div></button><div class="faq-a"><div class="faq-ai" data-key="faq.7.a">À partir de 10 m. Plus le bateau est grand, plus l'ePenon® est utile — notamment la nuit ou quand la voile est hors de vue du barreur. Convient à toutes les voiles de compétition jusqu'aux Maxi.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRESSE -->
+<section id="presse">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow r" data-key="presse.eyebrow">Médias</span>
+      <h2 class="sec-t-d r d1" data-key="presse.title">Ils en Parlent</h2>
+      <p class="sec-s-d r d2" data-key="presse.desc">TrimControl et l'ePenon® font l'objet d'une couverture nationale depuis 2016.</p>
+    </div>
+    <div class="press-mosaic r d1"><img src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/05/Presse_Trimcontrol-removebg-preview-2.png?w=661&ssl=1" alt="Logos presse" loading="lazy" data-img="presse.logos"></div>
+    <div class="press-grid">
+      <div class="press-card r"><div class="press-date" data-key="press.1.date">3 Juillet 2024</div><div class="press-src" data-key="press.1.src">Énergies de la Mer</div><h3 class="press-hl" data-key="press.1.hl">De la voile à la pale — l'ePenon® franchit une nouvelle frontière</h3></div>
+      <div class="press-card r d1"><div class="press-date" data-key="press.2.date">31 Mai 2023</div><div class="press-src" data-key="press.2.src">Voile et Voiliers</div><h3 class="press-hl" data-key="press.2.hl">« Petite révolution » — un penon électronique pour mieux barrer de nuit</h3></div>
+      <div class="press-card r d2"><div class="press-date" data-key="press.3.date">7 Novembre 2022</div><div class="press-src" data-key="press.3.src">Ouest France</div><h3 class="press-hl" data-key="press.3.hl">Des voiles aux éoliennes — l'ePenon® et l'énergie renouvelable</h3></div>
+      <div class="press-card r"><div class="press-date" data-key="press.4.date">31 Octobre 2022</div><div class="press-src" data-key="press.4.src">Ouest France</div><h3 class="press-hl" data-key="press.4.hl">Piloter un Class40 à l'aveugle — c'est possible grâce à TrimControl</h3></div>
+      <div class="press-card r d1"><div class="press-date" data-key="press.5.date">28 Mai 2019</div><div class="press-src" data-key="press.5.src">Europe 1</div><h3 class="press-hl" data-key="press.5.hl">TrimControl : un capteur permet d'optimiser la performance des éoliennes</h3></div>
+      <div class="press-card r d2"><div class="press-date" data-key="press.6.date">2 Avril 2021</div><div class="press-src" data-key="press.6.src">Ouest France</div><h3 class="press-hl" data-key="press.6.hl">Les penons électroniques : de la course au large vers l'éolien</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-bg-img"><img src="https://i0.wp.com/trimcontrol.solutions/wp-content/uploads/2023/04/AC6A9B27-243D-443B-A5F5-49A1F361D151.jpeg?w=1600&ssl=1" alt="" data-img="cta.bg" loading="lazy"></div>
+  <div class="wrap">
+    <div class="cta-box r">
+      <span class="eyebrow" style="margin-bottom:12px" data-key="cta.eyebrow">Contactez-nous</span>
+      <h2 class="cta-t" data-key="cta.title">Prêt à Transformer<br>Votre Navigation ?</h2>
+      <p class="cta-s" data-key="cta.desc">Voile de compétition ou éolien industriel — l'ePenon® offre une vision inédite de l'écoulement de l'air sur votre profil aérodynamique.</p>
+      <div class="btns center">
+        <a href="mailto:contact@trimcontrol.solutions" class="btn-o">Nous écrire <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a href="#faq" class="btn-ghost-d">Voir la FAQ</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <img src="logo.webp" alt="TrimControl" class="ft-logo" data-img="site.logo">
+        <p data-key="footer.desc">Le penon de voile qui devient électronique. La technologie de la course au large, désormais accessible à tous les navigateurs.</p>
+      </div>
+      <div class="ft-links">
+        <div class="ft-col"><h5>Produits</h5><ul><li><a href="#voile">ePenon® Voile</a></li><li><a href="#eolienne">ePenon® Éolien</a></li><li><a href="#appli">Application</a></li></ul></div>
+        <div class="ft-col"><h5>Navigation</h5><ul><li><a href="#histoire">Notre histoire</a></li><li><a href="#comment">Fonctionnement</a></li><li><a href="#presse">Presse</a></li><li><a href="#faq">FAQ</a></li><li><a href="#cta">Contact</a></li></ul></div>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <p class="ft-copy" data-key="footer.copy">© 2024 TrimControl.Solutions — Tous droits réservés</p>
+      <div class="socials">
+        <a href="#" class="soc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 2H15C13.67 2 12.4 2.53 11.46 3.46C10.53 4.4 10 5.67 10 7V10H7V14H10V22H14V14H17L18 10H14V7C14 6.73 14.11 6.48 14.29 6.29C14.48 6.11 14.73 6 15 6H18V2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a href="#" class="soc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="#" class="soc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M16 8C17.59 8 19.12 8.63 20.24 9.76C21.37 10.88 22 12.41 22 14V21H18V14C18 13.47 17.79 12.96 17.41 12.59C17.04 12.21 16.53 12 16 12C15.47 12 14.96 12.21 14.59 12.59C14.21 12.96 14 13.47 14 14V21H10V14C10 12.41 10.63 10.88 11.76 9.76C12.88 8.63 14.41 8 16 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="9" width="4" height="12" stroke="currentColor" stroke-width="1.5"/><circle cx="4" cy="4" r="2" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── SETTINGS LOADER ─────────────────────────────── */
+(function(){
+  var raw=localStorage.getItem('tc_settings');
+  if(!raw)return;
+  var s;try{s=JSON.parse(raw)}catch(e){return}
+  function gv(path){return path.split('.').reduce(function(o,k){return o&&o[k]!==undefined?o[k]:undefined},s)}
+  var r=document.documentElement;
+  if(s.theme){
+    if(s.theme.orange)r.style.setProperty('--orange',s.theme.orange);
+    if(s.theme.orangeD)r.style.setProperty('--orange-d',s.theme.orangeD);
+    if(s.theme.blue)r.style.setProperty('--blue',s.theme.blue);
+    if(s.theme.blueL)r.style.setProperty('--blue-l',s.theme.blueL);
+    if(s.theme.navy)r.style.setProperty('--navy',s.theme.navy);
+    if(s.theme.light)r.style.setProperty('--light',s.theme.light);
+    if(s.theme.font){r.style.setProperty('--font',"'"+s.theme.font+"',sans-serif");var lk=document.getElementById('gfl');if(lk)lk.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(s.theme.font)+':wght@300;400;500;600;700;800;900&display=swap'}
+    if(s.theme.fontSizeBase)document.documentElement.style.fontSize=s.theme.fontSizeBase+'px';
+  }
+  document.querySelectorAll('[data-key]').forEach(function(el){var v=gv(el.dataset.key);if(v!==undefined&&v!=='')el.innerHTML=v});
+  if(s.sections){Object.keys(s.sections).forEach(function(id){if(s.sections[id]===false){var sec=document.getElementById(id);if(sec)sec.style.display='none'}})}
+  /* Hero vidéo URL (YouTube / lien direct) chargé ici de façon synchrone */
+  if(s.hero&&s.hero.bgType==='video'&&s.hero.videoUrl&&s.hero.videoType!=='mp4'){
+    var _cv=document.getElementById('cv'),_vbg=document.getElementById('hero-video-bg');
+    if(_cv)_cv.style.display='none';if(_vbg)_vbg.style.display='block';
+    var _vid=s.hero.videoUrl.replace(/.*(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=)/,'').split('&')[0];
+    _vbg.innerHTML='<iframe src="https://www.youtube.com/embed/'+_vid+'?autoplay=1&mute=1&loop=1&controls=0&rel=0&playlist='+_vid+'" allow="autoplay;encrypted-media" allowfullscreen></iframe>';
+  }
+})();
+
+/* ── INDEXEDDB IMAGE LOADER (async) ──────────────── */
+(function(){
+  var req=indexedDB.open('tc_media',1);
+  req.onupgradeneeded=function(e){e.target.result.createObjectStore('images')};
+  req.onsuccess=function(e){
+    var db=e.target.result;
+    var s;try{s=JSON.parse(localStorage.getItem('tc_settings')||'{}')}catch(x){s={}}
+    var bgType=s.hero&&s.hero.bgType||'particles';
+    var cursor=db.transaction('images','readonly').objectStore('images').openCursor();
+    cursor.onsuccess=function(ev){
+      var c=ev.target.result;if(!c)return;
+      var key=c.key,val=c.value;
+      /* Appliquer aux éléments data-img */
+      document.querySelectorAll('[data-img="'+key+'"]').forEach(function(el){
+        if(el.tagName==='IMG')el.src=val;else el.style.backgroundImage='url('+val+')';
+      });
+      /* Hero image de fond */
+      if(key==='hero.imageBg'&&bgType==='image'){
+        var cv=document.getElementById('cv'),ibg=document.getElementById('hero-img-bg');
+        if(cv)cv.style.display='none';
+        if(ibg){ibg.style.display='block';ibg.style.backgroundImage='url('+val+')'}
+      }
+      /* Hero vidéo fichier */
+      if(key==='hero.videoFile'&&bgType==='video'){
+        var cv2=document.getElementById('cv'),vbg=document.getElementById('hero-video-bg');
+        if(cv2)cv2.style.display='none';
+        if(vbg){vbg.style.display='block';vbg.innerHTML='<video autoplay muted loop playsinline><source src="'+val+'" type="video/mp4"></video>'}
+      }
+      c.continue();
+    };
+  };
+  req.onerror=function(){};
+})();
+
+/* ── CANVAS ──────────────────────────────────────── */
+(function(){
+  var cv=document.getElementById('cv');if(!cv||cv.style.display==='none')return;
+  var ctx=cv.getContext('2d'),pts=[],W,H;
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  function Pt(){this.reset=function(){this.x=Math.random()*W;this.y=H+20;this.r=Math.random()*1.3+.2;this.vx=(Math.random()-.5)*.3;this.vy=-(Math.random()*.65+.2);this.life=0;this.max=180+Math.random()*160;this.ma=.1+Math.random()*.26};this.reset();this.y=Math.random()*H;this.life=Math.random()*this.max}
+  function init(){pts=[];var n=Math.floor(W*H/9500);for(var i=0;i<n;i++)pts.push(new Pt())}
+  function draw(){
+    ctx.clearRect(0,0,W,H);var l=pts.length;
+    for(var i=0;i<l;i++){
+      var p=pts[i];p.life++;p.x+=p.vx;p.y+=p.vy;
+      var t=p.life/p.max;p.a=t<.25?(t/.25)*p.ma:t>.75?((1-t)/.25)*p.ma:p.ma;
+      if(p.life>=p.max)p.reset();
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(239,126,4,'+p.a+')';ctx.fill();
+      for(var j=i+1;j<l;j++){var q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<88){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba(239,126,4,'+((1-d/88)*.04)+')';ctx.lineWidth=.5;ctx.stroke()}}
+    }
+    requestAnimationFrame(draw)
+  }
+  window.addEventListener('resize',function(){resize();init()});
+  resize();init();draw();
+})();
+
+/* ── NAV ─────────────────────────────────────────── */
+var navEl=document.getElementById('nav');
+window.addEventListener('scroll',function(){navEl.classList.toggle('stuck',scrollY>50)},{passive:true});
+
+/* ── REVEAL ──────────────────────────────────────── */
+var ro=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');ro.unobserve(x.target)}})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.r').forEach(function(el){ro.observe(el)});
+
+/* ── COUNTERS ────────────────────────────────────── */
+function countUp(el,to,suf){
+  var dur=1400,s=performance.now();
+  function ease(t){return 1-Math.pow(1-t,3)}
+  function f(ts){var p=Math.min((ts-s)/dur,1);el.textContent=Math.floor(ease(p)*to)+(p===1?suf:'');if(p<1)requestAnimationFrame(f)}
+  requestAnimationFrame(f);
+}
+var co=new IntersectionObserver(function(e){e.forEach(function(x){
+  if(!x.isIntersecting)return;
+  var el=x.target,n=parseInt(el.dataset.count),txt=el.dataset.text,suf=el.dataset.suffix||'';
+  if(!isNaN(n))countUp(el,n,suf);else if(txt)el.textContent=txt;
+  co.unobserve(el);
+})},{threshold:.5});
+document.querySelectorAll('[data-count],[data-text]').forEach(function(el){co.observe(el)});
+
+/* ── FAQ ─────────────────────────────────────────── */
+document.querySelectorAll('.faq-q').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var item=btn.parentElement,ans=item.querySelector('.faq-a'),open=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(function(i){i.classList.remove('open');i.querySelector('.faq-a').style.maxHeight='0'});
+    if(!open){item.classList.add('open');ans.style.maxHeight=ans.scrollHeight+'px'}
+  });
+});
+
+/* ── MOBILE MENU ─────────────────────────────────── */
+var burger=document.getElementById('burger'),mob=document.getElementById('mob'),mobx=document.getElementById('mob-x');
+function closeMob(){mob.classList.remove('open');document.body.style.overflow=''}
+burger.addEventListener('click',function(){mob.classList.add('open');document.body.style.overflow='hidden'});
+mobx.addEventListener('click',closeMob);
+document.querySelectorAll('.ml,.mob .btn-o').forEach(function(a){a.addEventListener('click',closeMob)});
+
+/* ── SMOOTH SCROLL ───────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var id=a.getAttribute('href');if(id==='#')return;
+    var t=document.querySelector(id);if(!t)return;
+    e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
